@@ -43,13 +43,72 @@ jobs:
         working-directory: uygulama
         run: flutter create --org tr.edu.ikcu --project-name kcu_navigasyon --platforms android .
 
+      - name: Android SDK sürümlerini yükselt
+        working-directory: uygulama
+        run: |
+          cat > /tmp/android_duzelt.py <<'PY'
+          # Flutter'ın ürettiği Android projesinde SDK sürümlerini yükseltir (workflow içinden çalışır).
+          import re, pathlib, sys
+          kok = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'android')
+          app = kok / 'app' / 'build.gradle.kts'
+          if not app.exists(): app = kok / 'app' / 'build.gradle'
+          s = app.read_text()
+          s = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', s)
+          s = re.sub(r'compileSdkVersion\s+flutter\.compileSdkVersion', 'compileSdkVersion 36', s)
+          s = re.sub(r'minSdk\s*=\s*flutter\.minSdkVersion', 'minSdk = 24', s)
+          s = re.sub(r'minSdkVersion\s+flutter\.minSdkVersion', 'minSdkVersion 24', s)
+          s = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 36', s)
+          s = re.sub(r'targetSdkVersion\s+flutter\.targetSdkVersion', 'targetSdkVersion 36', s)
+          app.write_text(s)
+          print(app, '->', re.findall(r'(?:compileSdk|minSdk|targetSdk)\w*\s*=?\s*\S+', s))
+
+          kts = kok / 'build.gradle.kts'
+          if kts.exists():
+              kokd, blok = kts, '''// Eklentilerin (nfc_manager, flutter_tts ...) compileSdk'sını da yükselt
+          subprojects {
+              val sdkYukselt: Project.() -> Unit = {
+                  if (plugins.hasPlugin("com.android.library")) {
+                      extensions.findByName("android")?.withGroovyBuilder { "compileSdkVersion"(36) }
+                  }
+              }
+              if (state.executed) sdkYukselt() else afterEvaluate { sdkYukselt() }
+          }
+          '''
+          else:
+              kokd, blok = kok / 'build.gradle', '''// Eklentilerin compileSdk'sını da yükselt
+          subprojects { p ->
+              def sdkYukselt = { if (p.plugins.hasPlugin("com.android.library")) { p.android.compileSdkVersion 36 } }
+              if (p.state.executed) sdkYukselt() else p.afterEvaluate { sdkYukselt() }
+          }
+          '''
+          r = kokd.read_text()
+          if 'sdkYukselt' not in r:
+              m = re.search(r'subprojects\s*\{\s*project\.evaluationDependsOn', r)
+              r = r[:m.start()] + blok + '\n' + r[m.start():] if m else blok + '\n' + r
+              kokd.write_text(r)
+          print(kokd, 'güncellendi')
+          PY
+          python3 /tmp/android_duzelt.py android
+
       - name: Paketler
         working-directory: uygulama
         run: flutter pub get
 
       - name: Derle
         working-directory: uygulama
-        run: flutter build apk --release
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee ../derleme.log
+
+      - name: Hata özeti (derleme başarısızsa)
+        if: failure()
+        run: |
+          if [ -f derleme.log ]; then
+            echo "===== NE TERS GİTTİ ====="
+            grep -n -A 25 "What went wrong" derleme.log || tail -60 derleme.log
+            echo "===== DART HATALARI ====="
+            grep -n -B 2 -A 4 "Error:" derleme.log | head -80 || true
+          fi
 
       - name: APK'yı hazırla
         run: cp uygulama/build/app/outputs/flutter-apk/app-release.apk IKCU-Yol-Rehberi.apk
