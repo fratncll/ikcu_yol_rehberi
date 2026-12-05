@@ -11,25 +11,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Depodaki dosyaları göster
-        run: find . -not -path './.git*' -maxdepth 4 | sort
-
-      - name: Uygulama klasörünü bul
+      - name: Dosyaları Flutter klasör yapısına yerleştir
         run: |
-          PUBSPEC=$(find . -name pubspec.yaml -not -path './.git/*' | head -1)
-          if [ -z "$PUBSPEC" ]; then
-            echo "::error::pubspec.yaml bulunamadı. flutter_app klasörünü depoya yüklediğinden emin ol."
-            exit 1
-          fi
-          APP_DIR=$(dirname "$PUBSPEC")
-          echo "Uygulama klasörü: $APP_DIR"
-          if [ ! -f "$APP_DIR/lib/main.dart" ]; then
-            echo "::error::$APP_DIR/lib/main.dart yok. lib klasörü eksik yüklenmiş."
-            exit 1
-          fi
-          echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
-          HARITA=$(find . -path '*/harita/harita.json' -not -path './.git/*' | head -1)
-          echo "HARITA=$HARITA" >> "$GITHUB_ENV"
+          set -e
+          A=uygulama
+          mkdir -p $A/lib $A/assets $A/android/app/src/main/res/xml $A/android/app/src/main/kotlin/tr/edu/ikcu/kcu_navigasyon
+          # Dosyalar klasörlü ya da klasörsüz yüklenmiş olabilir: nerede olursa bul
+          bul() { find . -name "$1" -not -path './.git/*' -not -path "./$A/*" | head -1; }
+          for f in main.dart nav_motoru.dart nfc_servisi.dart ses_servisi.dart; do
+            K=$(bul $f); [ -n "$K" ] || { echo "::error::$f bulunamadı"; exit 1; }
+            cp "$K" $A/lib/
+          done
+          cp "$(bul pubspec.yaml)" $A/pubspec.yaml
+          cp "$(bul harita.json)" $A/assets/harita.json
+          cp "$(bul AndroidManifest.xml)" $A/android/app/src/main/AndroidManifest.xml
+          cp "$(bul MainActivity.kt)" $A/android/app/src/main/kotlin/tr/edu/ikcu/kcu_navigasyon/MainActivity.kt
+          cp "$(bul nfc_teknolojileri.xml)" $A/android/app/src/main/res/xml/nfc_teknolojileri.xml
+          find $A -type f | sort
 
       - uses: actions/setup-java@v4
         with:
@@ -42,23 +40,19 @@ jobs:
           cache: true
 
       - name: Eksik platform dosyalarını üret
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: uygulama
         run: flutter create --org tr.edu.ikcu --project-name kcu_navigasyon --platforms android .
 
-      - name: Haritayı güncelle
-        if: env.HARITA != ''
-        run: cp "$HARITA" "$APP_DIR/assets/harita.json"
-
       - name: Paketler
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: uygulama
         run: flutter pub get
 
       - name: Derle
-        working-directory: ${{ env.APP_DIR }}
+        working-directory: uygulama
         run: flutter build apk --release
 
       - name: APK'yı hazırla
-        run: cp "$APP_DIR/build/app/outputs/flutter-apk/app-release.apk" IKCU-Yol-Rehberi.apk
+        run: cp uygulama/build/app/outputs/flutter-apk/app-release.apk IKCU-Yol-Rehberi.apk
 
       - uses: actions/upload-artifact@v4
         with:
