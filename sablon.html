@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="koyu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>İKÇÜ Yol Rehberi</title>
+<meta name="theme-color" content="#0B1622">
+<meta name="description" content="Görme engelli öğrenciler için NFC etiketli, sesli fakülte içi yol rehberi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root, [data-tema="koyu"] {
+    --bg:#0B1622; --panel:#111F2E; --panel2:#0E1A27; --cizgi:#1F3348; --yazi:#EAF2F8; --soluk:#8DA4B8;
+    --vurgu:#2DD4BF; --vurgu2:#5EEAD4; --vurguYazi:#03201C; --hedef:#4ADE80; --acil:#FB7185; --dikey:#A78BFA;
+    --oda:#152739; --odaCizgi:#2A4560; --koridor:#1A3A4E; --avlu:#0D1C2A; --golge:0 10px 30px rgba(0,0,0,.35);
+  }
+  [data-tema="acik"] {
+    --bg:#F2F7FA; --panel:#FFFFFF; --panel2:#F7FBFD; --cizgi:#D5E2EB; --yazi:#0F2233; --soluk:#5A7184;
+    --vurgu:#0D9488; --vurgu2:#14B8A6; --vurguYazi:#FFFFFF; --hedef:#16A34A; --acil:#E11D48; --dikey:#7C3AED;
+    --oda:#EEF4F8; --odaCizgi:#B9CCDA; --koridor:#CFE9E6; --avlu:#E7F0F5; --golge:0 10px 30px rgba(15,34,51,.08);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--yazi); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; transition:background .25s,color .25s; }
+  header { padding:14px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; border-bottom:1px solid var(--cizgi); background:var(--panel2); }
+  .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--vurgu),var(--vurgu2)); display:grid; place-items:center; color:var(--vurguYazi); font-weight:900; }
+  header h1 { font-size:17px; margin:0; letter-spacing:.2px; }
+  header .alt { color:var(--soluk); font-size:13px; }
+  .ble { margin-left:auto; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--soluk); }
+  .nokta { width:9px; height:9px; border-radius:50%; background:var(--acil); box-shadow:0 0 0 3px color-mix(in srgb, var(--acil) 25%, transparent); }
+  .nokta.on { background:var(--hedef); box-shadow:0 0 0 3px color-mix(in srgb, var(--hedef) 25%, transparent); }
+  .ince { background:transparent; color:var(--yazi); border:1px solid var(--cizgi); border-radius:10px; padding:7px 12px; cursor:pointer; font-size:13px; }
+  .ince:hover { border-color:var(--vurgu); }
+  main { display:grid; grid-template-columns:minmax(310px,400px) 1fr; gap:20px; padding:20px; max-width:1280px; margin:0 auto; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; } }
+
+  /* Telefon */
+  .telefon { background:var(--panel); border:1px solid var(--cizgi); border-radius:30px; padding:16px; display:flex; flex-direction:column; gap:12px; box-shadow:var(--golge); }
+  .ust { display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--soluk); padding:0 4px; }
+  .mesaj { background:var(--panel2); border:2px solid var(--vurgu); border-radius:20px; padding:14px 16px; font-size:19px; line-height:1.45; min-height:150px; }
+  .ilerleme { height:8px; background:var(--cizgi); border-radius:99px; overflow:hidden; }
+  .ilerleme div { height:100%; width:0; background:linear-gradient(90deg,var(--vurgu),var(--hedef)); transition:width .4s; }
+  .durum { display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--soluk); }
+  .durum b { color:var(--yazi); font-weight:600; }
+  .buyukler { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .nfcB { min-height:230px; border:4px solid var(--vurgu); background:var(--panel2); color:var(--yazi); border-radius:26px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; position:relative; }
+  .nfcB svg { width:64px; height:64px; color:var(--vurgu); }
+  .nfcB .b { font-size:26px; font-weight:900; line-height:1.05; letter-spacing:.5px; }
+  .nfcB small { font-size:13px; font-weight:700; color:var(--vurgu); }
+  .nfcB.acik { background:color-mix(in srgb, var(--vurgu) 12%, var(--panel2)); }
+  .nfcB.hazir::before { position:absolute; top:12px; }
+  .konus { min-height:230px; border:0; border-radius:26px; background:linear-gradient(160deg,var(--vurgu2),var(--vurgu)); color:var(--vurguYazi); font-size:32px; font-weight:900; letter-spacing:1px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; position:relative; transition:transform .1s; }
+  .konus:active { transform:scale(.99); }
+  .konus.aktif { background:linear-gradient(160deg,#fda4af,var(--acil)); color:#fff; }
+  .konus svg { width:64px; height:64px; }
+  .konus #konusYazi { font-size:28px; }
+  .konus small { text-align:center; padding:0 6px; font-size:13px; font-weight:600; letter-spacing:0; opacity:.8; }
+  .izgara { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .kucuk { height:78px; border:2px solid var(--vurgu); background:transparent; color:var(--yazi); border-radius:18px; font-size:16px; font-weight:800; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; position:relative; }
+  .kucuk svg { width:24px; height:24px; color:var(--vurgu); }
+  .kucuk.acilD { border-color:var(--acil); color:var(--acil); }
+  .kucuk.acilD svg { color:var(--acil); }
+  .kucuk.genis { grid-column:span 2; height:62px; flex-direction:row; gap:10px; font-size:17px; border-color:var(--soluk); }
+  .kucuk.genis svg { color:var(--yazi); }
+  .kucuk.genis.calisiyor { border-color:var(--yazi); background:color-mix(in srgb, var(--yazi) 10%, transparent); }
+  .hazir { outline:4px solid var(--yazi); outline-offset:-9px; }
+  .kucuk.hazir svg { display:none; }
+  .hazir::before { content:"TEKRAR DOKUN"; font-size:11px; font-weight:900; letter-spacing:.6px; background:var(--yazi); color:var(--panel); padding:2px 8px; border-radius:99px; }
+  .konus.hazir::before { position:absolute; top:16px; font-size:13px; }
+  .ipucu { font-size:12px; color:var(--soluk); text-align:center; }
+  .yaz { display:flex; gap:8px; }
+  .yaz input { flex:1; background:var(--panel2); border:1px solid var(--cizgi); color:var(--yazi); border-radius:12px; padding:10px 12px; font-size:14px; }
+
+  /* Sağ panel */
+  .sag { display:flex; flex-direction:column; gap:16px; }
+  .kart { background:var(--panel); border:1px solid var(--cizgi); border-radius:20px; padding:18px; box-shadow:var(--golge); }
+  .kart h2 { margin:0 0 2px; font-size:15px; }
+  .kart p.not { margin:0 0 10px; color:var(--soluk); font-size:13px; }
+  svg.harita { width:100%; height:auto; display:block; border-radius:14px; background:var(--panel2); }
+  .lejant { display:flex; gap:14px; font-size:12px; color:var(--soluk); margin-top:10px; flex-wrap:wrap; }
+  .lejant span::before { content:""; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; background:var(--c); }
+  .araclar { display:flex; gap:8px; flex-wrap:wrap; }
+  .ikili { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:1100px) { .ikili { grid-template-columns:1fr; } }
+  ol.adimlar { margin:6px 0 0; padding:0; list-style:none; counter-reset:a; max-height:260px; overflow:auto; }
+  ol.adimlar li { counter-increment:a; display:flex; gap:10px; align-items:center; padding:6px 4px; font-size:14px; color:var(--soluk); border-bottom:1px dashed var(--cizgi); }
+  ol.adimlar li::before { content:counter(a); width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:11px; background:var(--cizgi); color:var(--yazi); flex:none; }
+  ol.adimlar li.simdi { color:var(--yazi); font-weight:700; }
+  ol.adimlar li.simdi::before { background:var(--vurgu); color:var(--vurguYazi); }
+  ol.adimlar li.son::before { background:var(--hedef); color:#04220f; }
+  .bos { color:var(--soluk); font-size:13px; padding:8px 0; }
+  .kayit { max-height:260px; overflow:auto; font-size:13px; }
+  .kayit div { padding:5px 0; border-bottom:1px dashed var(--cizgi); color:var(--soluk); }
+  .kayit b { color:var(--vurgu); font-weight:700; }
+  @keyframes halka { from { r:1.6; opacity:.9 } to { r:5; opacity:0 } }
+  .halka { animation:halka 1.6s ease-out infinite; }
+  .gizli { position:absolute; left:-9999px; }
+  #dinleEkrani { position:fixed; inset:0; z-index:50; background:var(--bg); display:none; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:28px; text-align:center; border:0; width:100%; color:var(--yazi); cursor:pointer; }
+  #dinleEkrani.goster { display:flex; }
+  #dinleEkrani .halkaB { width:170px; height:170px; border-radius:50%; background:linear-gradient(160deg,var(--vurgu2),var(--vurgu)); display:grid; place-items:center; color:var(--vurguYazi); box-shadow:0 0 0 14px color-mix(in srgb, var(--vurgu) 18%, transparent); }
+  #dinleEkrani .halkaB svg { width:84px; height:84px; }
+  #dinleEkrani b { font-size:30px; line-height:1.2; }
+  #dinleEkrani p { font-size:19px; color:var(--soluk); max-width:520px; margin:0; }
+  .yazKutu { display:grid; gap:10px; }
+  .yazKutu select, .yazKutu input[type=url] { background:var(--panel2); border:1px solid var(--cizgi); color:var(--yazi); border-radius:12px; padding:10px 12px; font-size:14px; width:100%; }
+  .yazKutu code { background:var(--panel2); border:1px solid var(--cizgi); border-radius:10px; padding:8px 10px; font-size:13px; word-break:break-all; display:block; }
+  .yazKutu label { font-size:13px; color:var(--soluk); display:flex; gap:8px; align-items:center; }
+  .buyukDugme { background:var(--vurgu); color:var(--vurguYazi); border:0; border-radius:12px; padding:11px 14px; font-weight:800; font-size:15px; cursor:pointer; }
+  #yazDurum { font-size:13px; color:var(--soluk); min-height:18px; }
+</style>
+</head>
+<body>
+<button id="dinleEkrani" aria-live="assertive">
+  <span class="halkaB"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.47 4.47 0 0 0 2.5-4zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg></span>
+  <b id="dinleBaslik">Etiket okundu</b>
+  <p id="dinleMetin"></p>
+  <span style="font-size:22px;font-weight:800;color:var(--vurgu)">Dinlemek için ekrana dokunun</span>
+</button>
+<header>
+  <div class="logo" aria-hidden="true">İ</div>
+  <div>
+    <h1>İKÇÜ Yol Rehberi</h1>
+    <div class="alt">Mühendislik ve Mimarlık Fakültesi · Zemin kat · NFC etiketli sesli yol rehberi</div>
+  </div>
+  <div class="ble">
+    <span class="nokta" id="nfcNokta"></span><span id="nfcYazi">NFC kapalı</span>
+    <button class="ince" id="temaBtn" aria-label="Temayı değiştir">☀ Açık tema</button>
+  </div>
+</header>
+<main>
+  <section class="telefon" aria-label="Uygulama ekranı">
+    <div class="ust"><span>İKÇÜ Yol Rehberi</span><span id="saat"></span></div>
+    <div class="mesaj" id="mesaj" aria-live="polite">Plandaki bir noktaya tıklayarak etiket okutmayı deneyin. Başlamak için plandaki <b>Ana Giriş</b> (N) etiketine dokunun ya da bir senaryo oynatın.</div>
+    <div class="ilerleme" aria-hidden="true"><div id="ilerlemeCubuk"></div></div>
+    <div class="durum"><span>Konum: <b id="dKonum">Bilinmiyor</b></span><span>Hedef: <b id="dHedef">—</b></span></div>
+    <div class="buyukler">
+    <button class="nfcB" id="nfcBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 18H4V4h16v16zM18 6h-5a2 2 0 0 0-2 2v2.28A2 2 0 0 0 10 12a2 2 0 0 0 2 2 2 2 0 0 0 2-2c0-.74-.4-1.38-1-1.72V8h3v8H8V8h2V6H6v12h12V6z"/></svg>
+      <span class="b">ETİKET<br>OKUT</span><small id="nfcAlt">Dokun, etikete yaklaştır</small>
+    </button>
+    <button class="konus" id="konusBtn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      <span id="konusYazi">KONUŞ</span><small id="konusAlt">Gideceğin yeri söyle</small>
+    </button>
+    </div>
+    <div class="izgara">
+      <button class="kucuk" id="tekrarBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>TEKRAR</button>
+      <button class="kucuk" id="neredeBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>NEREDEYİM</button>
+      <button class="kucuk" id="cevreBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>ÇEVREM</button>
+      <button class="kucuk acilD" id="acilBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>ACİL ÇIKIŞ</button>
+      <button class="kucuk genis" id="durBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg><span id="durYazi">DURDUR</span></button>
+    </div>
+    <div class="ipucu" id="ipucu">Bir kez dokun: düğmenin adını söyler · Tekrar dokun: çalışır</div>
+    <form class="yaz" id="yazForm">
+      <label class="gizli" for="yazGiris">Komut</label>
+      <input id="yazGiris" placeholder="Mikrofon yoksa yaz: hz 72, konferans salonu, tuvalet…" autocomplete="off">
+      <button class="ince">Gönder</button>
+    </form>
+  </section>
+
+  <section class="sag">
+    <div class="kart">
+      <h2>Zemin kat planı</h2>
+      <p class="not">Kroki üzerinden çizildi. <b>N</b> yazan halkalar NFC etiketli noktalar: dokunmak = o etiketi okutmak. Küçük gri noktalar etiketsiz ara noktalar (rota hesabı için). Ok kullanıcının baktığı yön, kesikli çizgi rota.</p>
+      <svg class="harita" id="harita" role="img" aria-label="Zemin kat planı"></svg>
+      <div class="lejant">
+        <span style="--c:var(--vurgu)">Kullanıcı</span><span style="--c:var(--hedef)">Hedef</span>
+        <span style="--c:#60A5FA">NFC etiketi</span><span style="--c:var(--odaCizgi)">Etiketsiz ara nokta</span>
+      </div>
+    </div>
+    <div class="ikili">
+      <div class="kart">
+        <h2>Rota adımları</h2>
+        <ol class="adimlar" id="adimlar"></ol>
+        <div class="bos" id="adimBos">Henüz rota yok. Bir hedef söyleyin.</div>
+      </div>
+      <div class="kart">
+        <h2>Deneme araçları</h2>
+        <p class="not">Senaryolar mikrofonsuz, otomatik oynar.</p>
+        <div class="araclar">
+          <button class="ince" id="s1">▶ Ana girişten HZ-72'ye</button>
+          <button class="ince" id="s2">▶ Girişten konferans salonu</button>
+          <button class="ince" id="s3">▶ HZ-72'den acil çıkış</button>
+          <button class="ince" id="s4">▶ HZ-72'den ana girişe</button>
+          <button class="ince" id="sifirBtn">Sıfırla</button>
+          <button class="ince" id="sesBtn">🔊 Ses açık</button>
+          <button class="ince" id="onaySecBtn">Önce söyle: açık</button>
+        </div>
+      </div>
+    </div>
+    <div class="kart">
+      <h2>Etiket hazırlama</h2>
+      <p class="not">Her etikete o noktanın bağlantısı yazılır. Etiket okutulunca iPhone ve Android bu bağlantıyı kendiliğinden açar, sayfa da nerede olduğunuzu söyler. Android Chrome'da buradan doğrudan yazabilirsiniz; iPhone'da "NFC Tools" uygulamasıyla <i>URL kaydı</i> olarak yazın.</p>
+      <div class="yazKutu">
+        <label for="tabanUrl">Sitenin adresi (yayınladığınız yer)</label>
+        <input type="url" id="tabanUrl" placeholder="https://kullaniciadi.github.io/ikcu-yol-rehberi/">
+        <select id="yazNokta" aria-label="Etiketin konacağı nokta"></select>
+        <code id="yazBaglanti">—</code>
+        <label><input type="checkbox" id="kilitle"> Yazdıktan sonra kilitle (geri alınamaz, etiketi başkası değiştiremez)</label>
+        <button class="buyukDugme" id="yazBtn">Etikete yaz (Android Chrome)</button>
+        <div id="yazDurum" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="kart">
+      <h2>Konuşma geçmişi</h2>
+      <div class="kayit" id="kayit"></div>
+    </div>
+  </section>
+</main>
+
+<script>/*NAV_CORE*/</script>
+<script>
+const HARITA = /*HARITA*/;
+const motor = new NavCore.NavMotoru(HARITA);
+const $ = id => document.getElementById(id);
+const byId = Object.fromEntries(HARITA.noktalar.map(n => [n.id, n]));
+let sesAcik = true, dinliyor = false, otoSay = 0, rotaBaslangic = 0;
+
+setInterval(() => { $('saat').textContent = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); }, 1000);
+
+// ---------- Kemer plan çizimi ----------
+const C = HARITA.cizim;
+const kut = (aci, r) => { const t = aci * Math.PI / 180; return [r * Math.sin(t), -r * Math.cos(t)]; };
+const P = n => [n.x, -n.y];
+function dilim(a1, a2, r1, r2) {
+  const [x1, y1] = kut(a1, r2), [x2, y2] = kut(a2, r2), [x3, y3] = kut(a2, r1), [x4, y4] = kut(a1, r1);
+  const b = (a2 - a1) > 180 ? 1 : 0;
+  return `M${x1},${y1} A${r2},${r2} 0 ${b} 1 ${x2},${y2} L${x3},${y3} A${r1},${r1} 0 ${b} 0 ${x4},${y4} Z`;
+}
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+$('harita').setAttribute('viewBox', '-66 -71 140 70');
+
+function ciz() {
+  const s = [], hedef = motor.hedef || motor.bekleyenHedef;
+  // avlu
+  s.push(`<path d="${dilim(-84, 82, 16, 37)}" fill="var(--avlu)"/>`);
+  s.push(`<text x="0" y="-18" font-size="3.2" fill="var(--soluk)" text-anchor="middle" letter-spacing=".6">İÇ AVLU</text>`);
+  // koridor
+  s.push(`<path d="${dilim(C.koridor.a[0], C.koridor.a[1], C.koridor.r[0], C.koridor.r[1])}" fill="var(--koridor)"/>`);
+  // cam cephe
+  for (const cc of [].concat(C.camCephe)) {
+    const [g1x, g1y] = kut(cc.a[0], cc.r), [g2x, g2y] = kut(cc.a[1], cc.r);
+    s.push(`<path d="M${g1x},${g1y} A${cc.r},${cc.r} 0 0 1 ${g2x},${g2y}" fill="none" stroke="#60A5FA" stroke-width=".5" stroke-dasharray="2.5 1.2" opacity=".7"/>`);
+  }
+  // odalar
+  for (const o of C.odalar) {
+    const hd = o.id && o.id === hedef;
+    const renk = hd ? 'color-mix(in srgb, var(--hedef) 28%, var(--oda))'
+      : o.tur === 'merdiven' || o.tur === 'asansor' ? 'color-mix(in srgb, var(--dikey) 16%, var(--oda))'
+      : o.tur === 'wc' ? 'color-mix(in srgb, #60A5FA 14%, var(--oda))'
+      : o.tur === 'fuaye' ? 'color-mix(in srgb, var(--vurgu) 10%, var(--oda))' : 'var(--oda)';
+    s.push(`<path d="${dilim(o.a[0], o.a[1], o.r[0], o.r[1])}" fill="${renk}" stroke="${hd ? 'var(--hedef)' : 'var(--odaCizgi)'}" stroke-width="${hd ? .7 : .35}"/>`);
+    const am = (o.a[0] + o.a[1]) / 2, rm = (o.r[0] + o.r[1]) / 2, [tx, ty] = kut(am, rm);
+    const fs = (o.a[1] - o.a[0]) < 9 ? 1.5 : 2.1;
+    s.push(`<text x="${tx}" y="${ty}" font-size="${fs}" fill="${hd ? 'var(--hedef)' : 'var(--yazi)'}" font-weight="${hd ? 700 : 500}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${am} ${tx} ${ty})" style="pointer-events:none">${esc(o.ad)}</text>`);
+  }
+  // ana giriş oku
+  const gi = byId.GIRIS; const [gx, gy] = P(gi);
+  s.push(`<text x="${gx + 3}" y="${gy + .9}" font-size="2.6" fill="var(--acil)" font-weight="800">◀ ANA GİRİŞ</text>`);
+  const ag = byId.AVLU_GIRIS;
+  if (ag) { const [ax, ay] = P(ag); s.push(`<text x="${ax}" y="${ay + 4.6}" font-size="2.2" fill="var(--acil)" font-weight="700" text-anchor="middle">▲ AVLU GİRİŞİ</text>`); }
+  // rota
+  const r = motor.rota;
+  if (r.length > 1) s.push(`<polyline points="${r.map(id => P(byId[id]).join(',')).join(' ')}" fill="none" stroke="var(--vurgu)" stroke-width="1.1" stroke-dasharray="2 1.2" stroke-linecap="round" stroke-linejoin="round"/>`);
+  // noktalar
+  for (const n of HARITA.noktalar) {
+    const [x, y] = P(n);
+    const dikey = n.tip === 'merdiven' || n.tip === 'asansor';
+    const etiketli = motor.etiketli(n.id);
+    const renk = n.id === motor.konum ? 'var(--vurgu)' : n.id === hedef ? 'var(--hedef)' : !etiketli ? 'var(--odaCizgi)' : n.cikis ? 'var(--acil)' : dikey ? 'var(--dikey)' : '#60A5FA';
+    if (n.kapiYonu != null) { const [dx, dy] = kut(n.kapiYonu, 1); s.push(`<line x1="${x + dx * 1.4}" y1="${y + dy * 1.4}" x2="${x + dx * 3.2}" y2="${y + dy * 3.2}" stroke="${renk}" stroke-width=".55" opacity=".8"/>`); }
+    if (n.id === motor.konum) s.push(`<circle class="halka" cx="${x}" cy="${y}" r="1.6" fill="none" stroke="var(--vurgu)" stroke-width=".4"/>`);
+    if (etiketli) s.push(`<g style="cursor:pointer" data-id="${n.id}"><title>${esc(n.ad)} — NFC etiketini okut</title>
+      <circle cx="${x}" cy="${y}" r="3.6" fill="transparent"/>
+      <circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="${renk}" stroke-width=".5" opacity=".6"/>
+      <circle cx="${x}" cy="${y}" r="${n.id === motor.konum ? 1.9 : 1.6}" fill="${renk}" stroke="var(--panel2)" stroke-width=".4"/>
+      <text x="${x}" y="${y + .6}" font-size="1.5" text-anchor="middle" fill="var(--panel2)" font-weight="900" style="pointer-events:none">N</text></g>`);
+    else s.push(`<circle cx="${x}" cy="${y}" r="${n.id === motor.konum ? 1.7 : .8}" fill="${renk}"><title>${esc(n.ad)} (etiket yok)</title></circle>`);
+  }
+  // bakış yönü oku
+  if (motor.konum && motor.yon != null) {
+    const [x, y] = P(byId[motor.konum]);
+    s.push(`<g transform="translate(${x},${y}) rotate(${motor.yon})" style="pointer-events:none"><path d="M0,-5.2 L1.8,-2.3 L-1.8,-2.3 Z" fill="var(--vurgu)"/></g>`);
+  }
+  s.push(`<text x="72" y="-67" font-size="2.4" fill="var(--soluk)" text-anchor="end">Kroki yönü ↑</text>`);
+  $('harita').innerHTML = s.join('');
+  $('harita').querySelectorAll('g[data-id]').forEach(el => el.addEventListener('click', () => etiket('ID:' + el.dataset.id, 'Harita')));
+  durumGuncelle();
+}
+
+function durumGuncelle() {
+  $('dKonum').textContent = motor.konum ? byId[motor.konum].ad : 'Bilinmiyor';
+  const h = motor.hedef || motor.bekleyenHedef;
+  $('dHedef').textContent = h ? byId[h].ad : '—';
+  // rota adımları
+  const r = motor.rota, ol = $('adimlar');
+  if (motor.hedef && r.length) {
+    if (rotaBaslangic <= 0 || rotaBaslangic < r.length) rotaBaslangic = r.length;
+    ol.innerHTML = r.map((id, i) => `<li class="${i === 0 ? 'simdi' : ''} ${i === r.length - 1 ? 'son' : ''}">${esc(byId[id].ad)}${i === 0 ? ' · buradasınız' : ''}</li>`).join('');
+    $('adimBos').style.display = 'none';
+    const yuzde = rotaBaslangic > 1 ? (1 - (r.length - 1) / (rotaBaslangic - 1)) * 100 : 0;
+    $('ilerlemeCubuk').style.width = Math.max(4, yuzde) + '%';
+  } else {
+    ol.innerHTML = ''; $('adimBos').style.display = '';
+    if (rotaBaslangic !== 0) rotaBaslangic = -1;          // -1 = hedefe varıldı
+    $('ilerlemeCubuk').style.width = rotaBaslangic === -1 ? '100%' : '0';
+  }
+}
+
+// ---------- Ses ----------
+function kayit(kim, metin) { const d = document.createElement('div'); d.innerHTML = `<b>${kim}:</b> ${esc(metin)}`; $('kayit').prepend(d); }
+const trSes = () => speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('tr'));
+function konus(metin) {
+  return new Promise(res => {
+    if (!sesAcik || !('speechSynthesis' in window)) return res();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(metin);
+    u.lang = 'tr-TR'; u.rate = 1.0; const v = trSes(); if (v) u.voice = v;
+    u.onend = u.onerror = () => res();
+    speechSynthesis.speak(u);
+    setTimeout(res, 30000);
+  });
+}
+const DESEN = { kisa: [120], sag: [150, 120, 150], sol: [150, 120, 150, 120, 150], uyari: [700], varis: [500, 150, 150, 150, 500] };
+const titret = t => { if (t && navigator.vibrate) navigator.vibrate(DESEN[t] || [120]); };
+
+function durumKaydet() { try { localStorage.setItem('ikcu-durum', JSON.stringify(motor.durumAl())); } catch (e) {} }
+async function isle(s) {
+  $('mesaj').textContent = s.mesaj;
+  durumKaydet();
+  kayit('Uygulama', s.mesaj);
+  titret(s.titresim);
+  ciz();
+  await konus(s.mesaj);
+  if (s.dinle && otoSay < 2 && SR) { otoSay++; await dinle(true); }
+}
+function etiket(uid, kaynak) {
+  const ad = (byId[motor.etiketCoz(uid)] || {}).ad;
+  const kim = kaynak === 'NFC' ? 'Telefon NFC' : kaynak === 'URL' ? 'Etiket (bağlantı)' : 'Etiket';
+  const ek = kaynak === 'NFC' && !/[?&#]e=/.test(uid) ? ' · UID ' + NavCore.uidNorm(uid) : '';
+  kayit(kim, (ad || 'Tanımsız') + ek);
+  if (dinliyor && tanima) tanima.abort();
+  otoSay = 0;
+  isle(motor.etiketOkundu(uid));
+}
+function komutGonder(metin) { kayit('Kullanıcı', '"' + metin + '"'); isle(motor.komut(metin)); }
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let tanima = null;
+function dinle(oto) {
+  if (!SR) { $('mesaj').textContent = 'Bu tarayıcı ses tanımayı desteklemiyor (Chrome kullanın). Komutu aşağıya yazabilirsiniz.'; return Promise.resolve(); }
+  if (!oto) otoSay = 0;
+  return new Promise(res => {
+    tanima = new SR(); tanima.lang = 'tr-TR'; tanima.interimResults = false; tanima.maxAlternatives = 1;
+    let sonuc = '';
+    dinliyor = true; $('konusBtn').classList.add('aktif'); $('konusYazi').textContent = 'DİNLİYORUM'; $('konusAlt').textContent = 'Durdurmak için dokun';
+    tanima.onresult = e => { sonuc = e.results[0][0].transcript; };
+    tanima.onend = tanima.onerror = () => {
+      if (!dinliyor) return;
+      dinliyor = false; $('konusBtn').classList.remove('aktif'); $('konusYazi').textContent = 'KONUŞ'; $('konusAlt').textContent = 'Gideceğin yeri söyle';
+      if (sonuc) komutGonder(sonuc);
+      res();
+    };
+    try { tanima.start(); } catch (e) { dinliyor = false; res(); }
+  });
+}
+
+// ---------- NFC ----------
+// 1) Android + Chrome: "ETİKET OKUT"a dokununca Web NFC açılır, etiketler aynı sekmede okunur.
+// 2) iPhone ve diğer tarayıcılar: etikete yazılı bağlantı (…/?e=HZ72) telefon tarafından açılır,
+//    sayfa açılınca ?e= parametresini okur (aşağıda "Sayfa bir etiketten açıldıysa").
+const WEB_NFC = 'NDEFReader' in window;
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let nfcSon = '', nfcSonZaman = 0, nfcAcik = false, yaziliyor = false;
+function nfcGoster() {
+  $('nfcNokta').classList.toggle('on', nfcAcik);
+  $('nfcYazi').textContent = nfcAcik ? 'NFC açık' : (WEB_NFC ? 'NFC kapalı' : (IOS ? 'iPhone: etiket bağlantıyla okunur' : 'Etiket bağlantıyla okunur'));
+  $('nfcBtn').classList.toggle('acik', nfcAcik);
+  $('nfcAlt').textContent = nfcAcik ? 'Açık · etikete yaklaştır' : (WEB_NFC ? 'Dokun, NFC\'yi aç' : 'Etikete yaklaştır');
+}
+function etiketKaydiniCoz(e) {
+  // Etikette bağlantı kaydı varsa onu kullan, yoksa UID
+  for (const r of (e.message && e.message.records) || []) {
+    if (r.recordType === 'url' || r.recordType === 'absolute-url') {
+      try { return new TextDecoder().decode(r.data); } catch (_) {}
+    }
+  }
+  return e.serialNumber || '';
+}
+async function nfcBaslat(sessiz) {
+  if (!WEB_NFC) {
+    isle({ mesaj: IOS
+      ? 'iPhone\'da etiketi okutmak için telefonun üst kısmını duvardaki etikete yaklaştırın, ekranın üstünde çıkan bildirime dokunun. Sayfa açılınca bulunduğunuz yeri söylerim.'
+      : 'Etiketi okutmak için telefonun arka yüzünü duvardaki etikete yaklaştırın. Telefon bağlantıyı açınca bulunduğunuz yeri söylerim. Android\'de Chrome kullanırsanız sayfadan çıkmadan da okuyabilirim.' });
+    return;
+  }
+  try {
+    const okuyucu = new NDEFReader();
+    await okuyucu.scan();
+    okuyucu.onreading = e => {
+      if (yaziliyor) return;
+      const veri = etiketKaydiniCoz(e);
+      if (!veri) return;
+      const t = Date.now();
+      if (veri === nfcSon && t - nfcSonZaman < 2500) return;   // telefon etiketin üstünde dururken tekrar okumasın
+      nfcSon = veri; nfcSonZaman = t;
+      etiket(veri, 'NFC');
+    };
+    okuyucu.onreadingerror = () => kayit('Sistem', 'Etiket okunamadı, telefonu biraz daha yaklaştırın.');
+    nfcAcik = true; nfcGoster();
+    if (sessiz) return;
+    isle({ mesaj: 'Telefonun NFC okuyucusu açık. Telefonun arka yüzünü bulunduğunuz yerdeki etikete yaklaştırın.', titresim: 'varis' });
+  } catch (e) {
+    kayit('Sistem', 'NFC açılamadı: ' + e.message);
+    isle({ mesaj: 'NFC açılamadı. Telefon ayarlarından NFC açık mı ve bu sayfaya izin verildi mi kontrol edin.', titresim: 'uyari' });
+  }
+}
+
+// ---------- Etiket yazma (Android Chrome) ----------
+function tabanAdres() {
+  const v = $('tabanUrl').value.trim();
+  if (v) return v.replace(/[?#].*$/, '');
+  if (/^https:/.test(location.href) && !/claude\.(ai|site)|claudeusercontent/.test(location.host)) return location.origin + location.pathname;
+  return '';
+}
+function yazBaglantisi() { const t = tabanAdres(); return t ? t + '?e=' + $('yazNokta').value : ''; }
+function yazGuncelle() { const b = yazBaglantisi(); $('yazBaglanti').textContent = b || 'Önce sitenin adresini yazın (sayfayı yayınladığınız https adresi).'; }
+(function yazHazirla() {
+  const etiketli = HARITA.noktalar.filter(n => motor.etiketli(n.id)), digerleri = HARITA.noktalar.filter(n => !motor.etiketli(n.id));
+  $('yazNokta').innerHTML = `<optgroup label="Etiket konacak noktalar">${etiketli.map(n => `<option value="${n.id}">${esc(n.ad)}</option>`).join('')}</optgroup>`
+    + `<optgroup label="Diğer noktalar (etiket eklemek için)">${digerleri.map(n => `<option value="${n.id}">${esc(n.ad)}</option>`).join('')}</optgroup>`;
+  try { $('tabanUrl').value = localStorage.getItem('ikcu-taban') || ''; } catch (e) {}
+  if (!$('tabanUrl').value && tabanAdres()) $('tabanUrl').value = tabanAdres();
+  $('tabanUrl').oninput = () => { try { localStorage.setItem('ikcu-taban', $('tabanUrl').value.trim()); } catch (e) {} yazGuncelle(); };
+  $('yazNokta').onchange = yazGuncelle;
+  if (!WEB_NFC) $('yazBtn').textContent = 'Bu tarayıcı yazamaz — bağlantıyı NFC Tools ile yazın';
+  yazGuncelle();
+})();
+$('yazBtn').onclick = async () => {
+  const b = yazBaglantisi();
+  if (!b) { $('yazDurum').textContent = 'Önce sitenin adresini yazın.'; return; }
+  if (!WEB_NFC) {
+    try { await navigator.clipboard.writeText(b); $('yazDurum').textContent = 'Bağlantı kopyalandı. NFC Tools → Yaz → Kayıt ekle → URL ile etikete yazın.'; }
+    catch (e) { $('yazDurum').textContent = 'Bağlantıyı elle kopyalayın: ' + b; }
+    return;
+  }
+  try {
+    yaziliyor = true;
+    $('yazDurum').textContent = 'Telefonu etikete yaklaştırın…';
+    const w = new NDEFReader();
+    await w.write({ records: [{ recordType: 'url', data: b }] });
+    if ($('kilitle').checked && w.makeReadOnly) await w.makeReadOnly();
+    $('yazDurum').textContent = '✓ Yazıldı: ' + byId[$('yazNokta').value].ad + ($('kilitle').checked ? ' (kilitlendi)' : '');
+    titret('varis');
+  } catch (e) { $('yazDurum').textContent = 'Yazılamadı: ' + e.message; }
+  finally { setTimeout(() => { yaziliyor = false; }, 1500); }
+};
+
+// ---------- Sayfa bir etiketten açıldıysa (…/?e=HZ72) ----------
+function dinleEkraniGoster(baslik, metin) {
+  $('dinleBaslik').textContent = baslik;
+  $('dinleMetin').textContent = metin;
+  $('dinleEkrani').classList.add('goster');
+  $('dinleEkrani').focus();
+}
+$('dinleEkrani').onclick = () => {
+  $('dinleEkrani').classList.remove('goster');
+  titret(sonTitresim);
+  konus(motor.sonMesaj || $('mesaj').textContent).then(() => { if (bekleyenDinle && SR) dinle(true); bekleyenDinle = false; });
+};
+let sonTitresim = null, bekleyenDinle = false;
+function sayfaAcilisi() {
+  let kayitli = null;
+  try { kayitli = JSON.parse(localStorage.getItem('ikcu-durum') || 'null'); } catch (e) {}
+  if (kayitli) motor.durumYukle(kayitli);
+  const p = new URLSearchParams(location.search);
+  const e = p.get('e');
+  if (!e) return;
+  history.replaceState(null, '', location.pathname);             // yenileyince tekrar okumasın
+  const id = motor.etiketCoz('ID:' + e.toUpperCase());
+  kayit('Etiket (bağlantı)', id ? byId[id].ad : e);
+  const s = motor.etiketOkundu('ID:' + e.toUpperCase());
+  $('mesaj').textContent = s.mesaj; kayit('Uygulama', s.mesaj); durumKaydet(); ciz();
+  sonTitresim = s.titresim; bekleyenDinle = s.dinle;
+  // Tarayıcılar dokunuş olmadan konuşmaya izin vermez: dokunuş gelmediyse büyük "dokun, dinle" ekranı
+  const aktif = navigator.userActivation && navigator.userActivation.hasBeenActive;
+  if (aktif) { titret(s.titresim); konus(s.mesaj); }
+  else dinleEkraniGoster(id ? byId[id].ad : 'Etiket okundu', s.mesaj);
+}
+
+// ---------- Senaryolar ----------
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+let senaryoCalisiyor = false, senaryoDur = false;
+async function senaryo(basId, komutlar) {
+  if (senaryoCalisiyor) return;
+  senaryoCalisiyor = true; senaryoDur = false;
+  motor.sifirla(); rotaBaslangic = 0; $('kayit').innerHTML = ''; ciz();
+  const adim = async f => { if (senaryoDur) return; otoSay = 99; await isle(f()); await bekle(sesAcik ? 500 : 1200); };
+  kayit('Etiket', byId[basId].ad); await adim(() => motor.etiketOkundu('ID:' + basId));
+  for (const c of komutlar) { kayit('Kullanıcı', '"' + c + '"'); await adim(() => motor.komut(c)); }
+  while (!senaryoDur && motor.hedef && motor.rota.length > 1) {
+    const s = motor.rota[motor.sonrakiEtiketIndeksi()];
+    if (!motor.etiketli(s)) break;   // hedef etiketsiz: talimat verildi, okutulacak etiket yok kayit('Etiket', byId[s].ad);
+    await adim(() => motor.etiketOkundu('ID:' + s));
+  }
+  otoSay = 0; senaryoCalisiyor = false;
+}
+
+// ---------- Düğmeler: önce adını söyle, ikinci dokunuşta çalış ----------
+let onceSoyle = true, hazirDugme = null, hazirZaman = null;
+function hazirTemizle() { if (hazirDugme) hazirDugme.classList.remove('hazir'); hazirDugme = null; clearTimeout(hazirZaman); }
+function dugme(el, ad, aciklama, calistir, aninda) {
+  el.setAttribute('aria-label', ad + '. ' + aciklama);
+  el.addEventListener('click', () => {
+    if (aninda && aninda()) { hazirTemizle(); calistir(); return; }
+    if (!onceSoyle) { hazirTemizle(); calistir(); return; }
+    if (hazirDugme === el) { hazirTemizle(); titret('kisa'); calistir(); return; }
+    hazirTemizle();
+    hazirDugme = el; el.classList.add('hazir');
+    navigator.vibrate && navigator.vibrate(40);
+    konus(ad + ' düğmesi. ' + aciklama + ' Çalıştırmak için tekrar dokunun.');
+    hazirZaman = setTimeout(hazirTemizle, 8000);
+  });
+}
+dugme($('konusBtn'), 'Konuş', 'Gitmek istediğiniz yeri söylersiniz.', () => { if (dinliyor && tanima) tanima.stop(); else dinle(false); }, () => dinliyor);
+dugme($('nfcBtn'), 'Etiket okut', 'Telefonun arka yüzünü duvardaki etikete yaklaştırın.', () => {
+  if (nfcAcik) isle({ mesaj: 'Okumaya hazırım. Telefonun arka yüzünü duvardaki etikete yaklaştırın.' });
+  else nfcBaslat();
+});
+dugme($('tekrarBtn'), 'Tekrar', 'Son talimatı tekrar dinlersiniz.', () => isle({ mesaj: motor.sonMesaj || 'Henüz bir talimat yok.' }));
+dugme($('neredeBtn'), 'Neredeyim', 'Bulunduğunuz yeri söyler.', () => isle(motor.komut('neredeyim')));
+dugme($('cevreBtn'), 'Çevrem', 'Etrafınızdaki odaları ve yönlerini söyler.', () => isle(motor.cevre()));
+dugme($('acilBtn'), 'Acil çıkış', 'Sizi en yakın çıkışa yönlendirir.', () => { otoSay = 99; isle(motor.acilCikis(true)); });
+
+// DURDUR: konuşma/dinleme varsa anında susturur (soru sormadan).
+// Sessizken ve rota varsa: önce adını söyler, ikinci dokunuşta navigasyonu bitirir.
+function konusmaVarMi() { return ('speechSynthesis' in window && speechSynthesis.speaking) || dinliyor; }
+function durdurGoster() { $('durBtn').classList.toggle('calisiyor', konusmaVarMi()); $('durYazi').textContent = konusmaVarMi() ? 'SUSTUR' : (motor.hedef ? 'NAVİGASYONU BİTİR' : 'DURDUR'); }
+setInterval(durdurGoster, 250);
+$('durBtn').setAttribute('aria-label', 'Durdur. Konuşmayı susturur, sessizken navigasyonu bitirir.');
+$('durBtn').addEventListener('click', () => {
+  const el = $('durBtn');
+  if (hazirDugme === el) { hazirTemizle(); speechSynthesis.cancel(); titret('kisa'); isle(motor.komut('iptal')); return; }
+  if (konusmaVarMi() || senaryoCalisiyor) {
+    senaryoDur = true;
+    if (dinliyor && tanima) tanima.abort();
+    speechSynthesis.cancel(); hazirTemizle();
+    navigator.vibrate && navigator.vibrate(60);
+    kayit('Sistem', 'Susturuldu');
+    return;
+  }
+  if (!motor.hedef) { hazirTemizle(); konus('Durdur düğmesi. Konuşmayı susturur. Şu an aktif rota yok.'); return; }
+  if (!onceSoyle) { hazirTemizle(); titret('kisa'); isle(motor.komut('iptal')); return; }
+  hazirTemizle(); hazirDugme = el; el.classList.add('hazir');
+  konus('Durdur düğmesi. Navigasyonu bitirir. Bitirmek için tekrar dokunun.');
+  hazirZaman = setTimeout(hazirTemizle, 8000);
+});
+
+$('onaySecBtn').onclick = () => {
+  onceSoyle = !onceSoyle; hazirTemizle();
+  $('onaySecBtn').textContent = 'Önce söyle: ' + (onceSoyle ? 'açık' : 'kapalı');
+  $('ipucu').textContent = onceSoyle ? 'Bir kez dokun: düğmenin adını söyler · Tekrar dokun: çalışır' : 'Düğmeler tek dokunuşta çalışır';
+};
+$('yazForm').onsubmit = e => { e.preventDefault(); const v = $('yazGiris').value.trim(); if (v) { $('yazGiris').value = ''; otoSay = 99; komutGonder(v); } };
+
+$('s1').onclick = () => senaryo('GIRIS', ['HZ yetmiş ikiye gitmek istiyorum', 'evet']);
+$('s2').onclick = () => senaryo('GIRIS', ['konferans salonu', 'evet']);
+$('s3').onclick = () => senaryo('HZ72', ['acil çıkış']);
+$('s4').onclick = () => senaryo('HZ72', ['ana giriş', 'evet']);
+$('sifirBtn').onclick = () => { motor.sifirla(); rotaBaslangic = 0; $('kayit').innerHTML = ''; $('mesaj').textContent = 'Sıfırlandı. Plandan bir noktaya dokunun.'; ciz(); };
+$('sesBtn').onclick = () => { sesAcik = !sesAcik; $('sesBtn').textContent = sesAcik ? '🔊 Ses açık' : '🔇 Ses kapalı'; if (!sesAcik) speechSynthesis.cancel(); };
+$('temaBtn').onclick = () => {
+  const acik = document.documentElement.dataset.tema !== 'acik';
+  document.documentElement.dataset.tema = acik ? 'acik' : 'koyu';
+  $('temaBtn').textContent = acik ? '☾ Koyu tema' : '☀ Açık tema';
+  try { localStorage.setItem('ikcu-tema', acik ? 'acik' : 'koyu'); } catch (e) {}
+  ciz();
+};
+try { if (localStorage.getItem('ikcu-tema') === 'acik') $('temaBtn').click(); } catch (e) {}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+nfcGoster();
+if (matchMedia('(max-width: 900px)').matches) $('mesaj').textContent = 'Hoş geldiniz. Bulunduğunuz yerdeki NFC etiketini okutun ya da KONUŞ düğmesiyle gideceğiniz yeri söyleyin.';
+sayfaAcilisi();
+// Android Chrome'da izin daha önce verildiyse NFC'yi dokunuş beklemeden aç
+if (WEB_NFC && navigator.permissions) navigator.permissions.query({ name: 'nfc' }).then(p => { if (p.state === 'granted') nfcBaslat(true); }).catch(() => {});
+ciz();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

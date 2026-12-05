@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bu teknolojilerden biri olan etiket okutulunca uygulama açılabilir.
+     Fakültedeki etiketler ISO 14443-4 (IsoDep, Type A). NTAG sticker'lar da eklenirse çalışsın diye MifareUltralight. -->
+<resources>
+    <tech-list>
+        <tech>android.nfc.tech.IsoDep</tech>
+    </tech-list>
+    <tech-list>
+        <tech>android.nfc.tech.MifareUltralight</tech>
+    </tech-list>
+</resources>

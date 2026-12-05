@@ -1,0 +1,832 @@
+{
+  "bina": "İzmir Kâtip Çelebi Üniversitesi - Mühendislik ve Mimarlık Fakültesi",
+  "kaynak": "Zemin kat planı (Ground Level Floor Plan) krokisinden",
+  "aciklama": "Koordinatlar metre, merkez = iç avlunun ortası, +y = krokide yukarı. Ölçek krokiden tahmin edildi; gerçek ölçümle harita_uret.py içindeki R_KORIDOR ve açıları güncelleyin. kapiYonu = kapıdan odaya bakış yönü (0 yukarı, 90 sağ); varışta 'kapı sağınızda/solunuzda' bundan hesaplanır. cikis: true = acil çıkış rotasında kullanılan noktalar. nfc: true = bu noktada NFC etiketi var (etikete ?e=ID bağlantısı yazılır); 'etiket' = isteğe bağlı UID.",
+  "katlar": [
+    {
+      "no": 0,
+      "ad": "Zemin Kat"
+    }
+  ],
+  "baslangicYonu": 288.5,
+  "noktalar": [
+    {
+      "id": "HZ68",
+      "ad": "HZ-68 Odası",
+      "konumMetni": "HZ-68 odasının önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -48.72,
+      "y": 11.25,
+      "aci": -77,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "68"
+      ],
+      "kapiYonu": 193,
+      "not": "Koridorun batı ucundaki oda."
+    },
+    {
+      "id": "BATI_MERDIVEN",
+      "ad": "Batı Merdiveni",
+      "konumMetni": "Batı merdiveninin önündesiniz. Burası aynı zamanda batı çıkışı.",
+      "tip": "merdiven",
+      "kat": 0,
+      "x": -47.55,
+      "y": 15.45,
+      "aci": -72,
+      "etiket": "",
+      "anahtar": [
+        "bati merdiven",
+        "bati cikis",
+        "sol merdiven"
+      ],
+      "kapiYonu": 108,
+      "not": "Merdiven avlu tarafında. Tırabzanı takip edin.",
+      "cikis": true
+    },
+    {
+      "id": "HZ69",
+      "ad": "HZ-69 Konferans Salonu",
+      "konumMetni": "HZ-69 Konferans Salonu önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -43.73,
+      "y": 24.24,
+      "aci": -61,
+      "etiket": "",
+      "anahtar": [
+        "konferans salonu",
+        "konferans",
+        "seminer",
+        "salon",
+        "toplanti"
+      ],
+      "numaralar": [
+        "69"
+      ],
+      "kapiYonu": 299,
+      "not": "Salon girişi çift kanatlı kapıdır."
+    },
+    {
+      "id": "HZ70",
+      "ad": "HZ-70 Dersliği",
+      "konumMetni": "HZ-70 dersliğinin önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -41.45,
+      "y": 27.96,
+      "aci": -56,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "70"
+      ],
+      "kapiYonu": 124
+    },
+    {
+      "id": "HZ71",
+      "ad": "HZ-71 Odası",
+      "konumMetni": "HZ-71 odasının önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -34.73,
+      "y": 35.97,
+      "aci": -44,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "71"
+      ],
+      "kapiYonu": 316
+    },
+    {
+      "id": "HZ72",
+      "ad": "HZ-72 Dersliği",
+      "konumMetni": "HZ-72 dersliğine ulaştınız. Şu an HZ-72 dersliğinin kapısındasınız.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -29.39,
+      "y": 40.45,
+      "aci": -36,
+      "etiket": "53:DF:F2:57:96:00:01",
+      "anahtar": [
+        "derslik 72"
+      ],
+      "nfc": true,
+      "numaralar": [
+        "72"
+      ],
+      "kapiYonu": 144
+    },
+    {
+      "id": "WC_BATI",
+      "ad": "Batı Tuvaletleri (HZ-73 ve HZ-74)",
+      "konumMetni": "Batı tuvaletlerinin önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -25.75,
+      "y": 42.86,
+      "aci": -31,
+      "etiket": "",
+      "anahtar": [
+        "tuvalet",
+        "wc",
+        "lavabo",
+        "banyo"
+      ],
+      "numaralar": [
+        "73",
+        "74"
+      ],
+      "kapiYonu": 329,
+      "not": "HZ-73 ve HZ-74 tuvalet bölümleri."
+    },
+    {
+      "id": "KB_MERDIVEN",
+      "ad": "Kuzeybatı Merdiveni",
+      "konumMetni": "Kuzeybatı merdiveninin önündesiniz. Bu merdiven üst katlara çıkar.",
+      "tip": "merdiven",
+      "kat": 0,
+      "x": -21.92,
+      "y": 44.94,
+      "aci": -26,
+      "etiket": "",
+      "anahtar": [
+        "kuzeybati merdiven",
+        "ust kat merdiven"
+      ],
+      "kapiYonu": 334
+    },
+    {
+      "id": "HZ75",
+      "ad": "HZ-75 Dersliği",
+      "konumMetni": "HZ-75 dersliğinin önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": -12.1,
+      "y": 48.51,
+      "aci": -14,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "75"
+      ],
+      "kapiYonu": 166
+    },
+    {
+      "id": "ORTA_MERDIVEN",
+      "ad": "Orta Merdiven",
+      "konumMetni": "Orta merdivenin önündesiniz, binanın ortasındasınız. Koridor buradan sağa ve sola ayrılıyor.",
+      "tip": "merdiven",
+      "kat": 0,
+      "x": 0.0,
+      "y": 50.0,
+      "aci": 0,
+      "etiket": "",
+      "anahtar": [
+        "orta merdiven",
+        "merdiven",
+        "ust kat",
+        "yukari",
+        "orta"
+      ],
+      "kapiYonu": 0,
+      "not": "Merdiven avlu girişinin tam karşısında, dış cephe tarafında. Üst katlara çıkar."
+    },
+    {
+      "id": "HZ76",
+      "ad": "HZ-76 Odası",
+      "konumMetni": "HZ-76 odasının önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": 10.4,
+      "y": 48.91,
+      "aci": 12,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "76"
+      ],
+      "kapiYonu": 192
+    },
+    {
+      "id": "AVLU_CIKIS",
+      "ad": "Avlu Merdiveni (Çıkış)",
+      "konumMetni": "Avluya inen merdivenin önündesiniz. Buradan avluya çıkılır.",
+      "tip": "merdiven",
+      "kat": 0,
+      "x": 25.0,
+      "y": 43.3,
+      "aci": 30,
+      "etiket": "",
+      "anahtar": [
+        "avlu",
+        "bahce",
+        "avlu cikis"
+      ],
+      "kapiYonu": 210,
+      "not": "Merdiven aşağı, avluya iner. Tırabzanı takip edin.",
+      "cikis": true
+    },
+    {
+      "id": "FUAYE_KAVSAK",
+      "ad": "Fuaye Kavşağı",
+      "konumMetni": "Fuaye kavşağındasınız. Koridor sağa ve sola ayrılıyor.",
+      "tip": "kavsak",
+      "kat": 0,
+      "x": 30.78,
+      "y": 39.4,
+      "aci": 38,
+      "etiket": "",
+      "anahtar": [
+        "fuaye kavsak",
+        "kavsak"
+      ]
+    },
+    {
+      "id": "HZ77",
+      "ad": "HZ-77 Dersliği",
+      "konumMetni": "HZ-77 dersliğinin önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": 36.57,
+      "y": 34.1,
+      "aci": 47,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "77"
+      ],
+      "kapiYonu": 227
+    },
+    {
+      "id": "WC_DOGU",
+      "ad": "Doğu Tuvaletleri (HZ-78, 79, 80)",
+      "konumMetni": "Doğu tuvaletlerinin önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": 43.3,
+      "y": 25.0,
+      "aci": 60,
+      "etiket": "",
+      "anahtar": [
+        "tuvalet",
+        "wc",
+        "lavabo",
+        "banyo"
+      ],
+      "numaralar": [
+        "78",
+        "79",
+        "80"
+      ],
+      "kapiYonu": 240,
+      "not": "HZ-78, HZ-79 ve HZ-80 tuvalet bölümleri."
+    },
+    {
+      "id": "DOGU_MERDIVEN",
+      "ad": "Doğu Merdiveni",
+      "konumMetni": "Doğu merdiveninin önündesiniz. Burası aynı zamanda doğu çıkışı.",
+      "tip": "merdiven",
+      "kat": 0,
+      "x": 46.03,
+      "y": 19.54,
+      "aci": 67,
+      "etiket": "",
+      "anahtar": [
+        "dogu merdiven",
+        "dogu cikis",
+        "sag merdiven"
+      ],
+      "kapiYonu": 247,
+      "cikis": true
+    },
+    {
+      "id": "HZ81",
+      "ad": "HZ-81 Odası",
+      "konumMetni": "HZ-81 odasının önündesiniz.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": 48.3,
+      "y": 12.94,
+      "aci": 75,
+      "etiket": "",
+      "anahtar": [],
+      "numaralar": [
+        "81"
+      ],
+      "kapiYonu": 165,
+      "not": "Koridorun doğu ucundaki oda."
+    },
+    {
+      "id": "FUAYE",
+      "ad": "Fuaye (HZ-82)",
+      "konumMetni": "Fuayedesiniz. Geniş bir alan, aralarda kolonlar var.",
+      "tip": "hedef",
+      "kat": 0,
+      "x": 40.15,
+      "y": 44.59,
+      "aci": 42,
+      "etiket": "",
+      "anahtar": [
+        "fuaye",
+        "hol",
+        "lobi",
+        "hz 82",
+        "giris holu",
+        "bekleme"
+      ],
+      "numaralar": [
+        "82"
+      ],
+      "not": "Geniş alan. Kolonlar arasında dikkatli ilerleyin."
+    },
+    {
+      "id": "AVLU_GIRIS",
+      "ad": "Avlu Girişi",
+      "konumMetni": "Avlu girişindesiniz. İç avlu tarafındasınız, orta merdiven tam karşınızda.",
+      "tip": "giris",
+      "kat": 0,
+      "x": 0.0,
+      "y": 31.0,
+      "aci": 0,
+      "etiket": "",
+      "anahtar": [
+        "avlu girisi",
+        "orta giris",
+        "ic avlu",
+        "avlu kapisi"
+      ],
+      "not": "Avlu giriş kapısı burada, iç avluya açılıyor.",
+      "cikis": true,
+      "girisYonu": 0.0
+    },
+    {
+      "id": "GIRIS",
+      "ad": "Ana Giriş",
+      "konumMetni": "Fakülte ana girişindesiniz. İzmir Kâtip Çelebi Üniversitesi Mühendislik ve Mimarlık Fakültesi, zemin kat. Önünüzde fuaye, fuayenin solunda da ana koridor var.",
+      "tip": "giris",
+      "kat": 0,
+      "x": 52.01,
+      "y": 40.63,
+      "aci": 52,
+      "etiket": "53:F9:F9:57:96:00:01",
+      "anahtar": [
+        "ana giris",
+        "genel giris",
+        "giris",
+        "fuaye girisi",
+        "dis kapi",
+        "kapi"
+      ],
+      "nfc": true,
+      "not": "Fakültenin ana giriş kapısı burada.",
+      "cikis": true,
+      "girisYonu": 288.5
+    },
+    {
+      "id": "GIRIS_HOLU",
+      "ad": "Avlu Girişi Holü",
+      "konumMetni": "Avlu girişi holündesiniz. Düz devam ederseniz ana koridora ve orta merdivene çıkarsınız.",
+      "tip": "kontrol",
+      "kat": 0,
+      "x": 0.0,
+      "y": 42.0,
+      "aci": 0,
+      "etiket": "",
+      "anahtar": [
+        "giris holu"
+      ]
+    },
+    {
+      "id": "ASANSOR",
+      "ad": "Asansör",
+      "konumMetni": "Asansörün önündesiniz.",
+      "tip": "asansor",
+      "kat": 0,
+      "x": 19.21,
+      "y": 55.79,
+      "aci": 19,
+      "etiket": "",
+      "anahtar": [
+        "asansor"
+      ],
+      "kapiYonu": 19,
+      "not": "Çağırma butonu kapının sağında. Üst kat haritası eklenince rota katlar arasında devam edecek."
+    }
+  ],
+  "yollar": [
+    {
+      "a": "HZ68",
+      "b": "BATI_MERDIVEN",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "BATI_MERDIVEN",
+      "b": "HZ69",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "HZ69",
+      "b": "HZ70",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "HZ70",
+      "b": "HZ71",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "HZ71",
+      "b": "HZ72",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "HZ72",
+      "b": "WC_BATI",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "WC_BATI",
+      "b": "KB_MERDIVEN",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "KB_MERDIVEN",
+      "b": "HZ75",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "HZ75",
+      "b": "ORTA_MERDIVEN",
+      "tarif": "orta merdivene doğru koridor boyunca",
+      "tarifGeri": "batı kanadına doğru koridor boyunca"
+    },
+    {
+      "a": "ORTA_MERDIVEN",
+      "b": "HZ76",
+      "tarif": "fuaye yönünde koridor boyunca",
+      "tarifGeri": "orta merdivene doğru koridor boyunca"
+    },
+    {
+      "a": "HZ76",
+      "b": "AVLU_CIKIS",
+      "tarif": "fuaye yönünde koridor boyunca",
+      "tarifGeri": "orta merdivene doğru koridor boyunca"
+    },
+    {
+      "a": "AVLU_CIKIS",
+      "b": "FUAYE_KAVSAK",
+      "tarif": "fuaye yönünde koridor boyunca",
+      "tarifGeri": "orta merdivene doğru koridor boyunca"
+    },
+    {
+      "a": "FUAYE_KAVSAK",
+      "b": "HZ77",
+      "tarif": "doğu ucuna doğru koridor boyunca",
+      "tarifGeri": "fuaye yönünde koridor boyunca"
+    },
+    {
+      "a": "HZ77",
+      "b": "WC_DOGU",
+      "tarif": "doğu ucuna doğru koridor boyunca",
+      "tarifGeri": "fuaye yönünde koridor boyunca"
+    },
+    {
+      "a": "WC_DOGU",
+      "b": "DOGU_MERDIVEN",
+      "tarif": "doğu ucuna doğru koridor boyunca",
+      "tarifGeri": "fuaye yönünde koridor boyunca"
+    },
+    {
+      "a": "DOGU_MERDIVEN",
+      "b": "HZ81",
+      "tarif": "doğu ucuna doğru koridor boyunca",
+      "tarifGeri": "fuaye yönünde koridor boyunca"
+    },
+    {
+      "a": "FUAYE_KAVSAK",
+      "b": "FUAYE",
+      "tarif": "fuayeye doğru",
+      "tarifGeri": "koridora doğru"
+    },
+    {
+      "a": "FUAYE",
+      "b": "GIRIS",
+      "tarif": "ana giriş kapısına doğru",
+      "tarifGeri": "fuayenin içine doğru",
+      "uyari": "Fuayede kolonlar var, dikkatli ilerleyin."
+    },
+    {
+      "a": "AVLU_GIRIS",
+      "b": "GIRIS_HOLU",
+      "tarif": "binanın içine, giriş holüne doğru",
+      "tarifGeri": "iç avluya, avlu giriş kapısına doğru"
+    },
+    {
+      "a": "GIRIS_HOLU",
+      "b": "ORTA_MERDIVEN",
+      "tarif": "ana koridora, orta merdivene doğru",
+      "tarifGeri": "giriş holüne, iç avlu tarafına doğru"
+    },
+    {
+      "a": "FUAYE",
+      "b": "ASANSOR",
+      "tarif": "asansöre doğru fuayenin içinden",
+      "tarifGeri": "fuayeye doğru"
+    },
+    {
+      "a": "HZ76",
+      "b": "ASANSOR",
+      "tarif": "cam cepheye doğru, asansöre",
+      "tarifGeri": "koridora doğru"
+    }
+  ],
+  "cizim": {
+    "merkez": [
+      0,
+      0
+    ],
+    "odalar": [
+      {
+        "ad": "B.Merd",
+        "a": [
+          -79,
+          -70
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "merdiven"
+      },
+      {
+        "ad": "HZ-70",
+        "a": [
+          -70,
+          -46.5
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "derslik",
+        "id": "HZ70"
+      },
+      {
+        "ad": "HZ-72",
+        "a": [
+          -46.5,
+          -24.6
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "derslik",
+        "id": "HZ72"
+      },
+      {
+        "ad": "HZ-75",
+        "a": [
+          -24.6,
+          -2.6
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "derslik",
+        "id": "HZ75"
+      },
+      {
+        "ad": "Hol",
+        "a": [
+          -2.6,
+          5
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "fuaye",
+        "id": "GIRIS_HOLU"
+      },
+      {
+        "ad": "Orta Merd.",
+        "a": [
+          -3.5,
+          3.5
+        ],
+        "r": [
+          52.6,
+          59.6
+        ],
+        "tur": "merdiven",
+        "id": "ORTA_MERDIVEN"
+      },
+      {
+        "ad": "HZ-76",
+        "a": [
+          5,
+          25
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "oda",
+        "id": "HZ76"
+      },
+      {
+        "ad": "Avlu ↓",
+        "a": [
+          25,
+          33
+        ],
+        "r": [
+          28.0,
+          47.3
+        ],
+        "tur": "merdiven"
+      },
+      {
+        "ad": "HZ-77",
+        "a": [
+          33,
+          57.6
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "derslik",
+        "id": "HZ77"
+      },
+      {
+        "ad": "WC",
+        "a": [
+          57.6,
+          66
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "wc",
+        "id": "WC_DOGU"
+      },
+      {
+        "ad": "D.Merd",
+        "a": [
+          66,
+          73
+        ],
+        "r": [
+          37.0,
+          47.3
+        ],
+        "tur": "merdiven"
+      },
+      {
+        "ad": "HZ-68",
+        "a": [
+          -84,
+          -79
+        ],
+        "r": [
+          37.0,
+          61.5
+        ],
+        "tur": "oda",
+        "id": "HZ68"
+      },
+      {
+        "ad": "HZ-81",
+        "a": [
+          73,
+          82
+        ],
+        "r": [
+          41.0,
+          57.5
+        ],
+        "tur": "oda",
+        "id": "HZ81"
+      },
+      {
+        "ad": "HZ-69 Konferans",
+        "a": [
+          -75,
+          -51
+        ],
+        "r": [
+          52.6,
+          61.5
+        ],
+        "tur": "derslik",
+        "id": "HZ69"
+      },
+      {
+        "ad": "HZ-71",
+        "a": [
+          -51,
+          -35.5
+        ],
+        "r": [
+          52.6,
+          61.5
+        ],
+        "tur": "oda",
+        "id": "HZ71"
+      },
+      {
+        "ad": "WC",
+        "a": [
+          -35.5,
+          -28
+        ],
+        "r": [
+          52.6,
+          61.5
+        ],
+        "tur": "wc",
+        "id": "WC_BATI"
+      },
+      {
+        "ad": "Merd.",
+        "a": [
+          -28,
+          -22
+        ],
+        "r": [
+          52.6,
+          66.5
+        ],
+        "tur": "merdiven"
+      },
+      {
+        "ad": "Asn.",
+        "a": [
+          17,
+          21.5
+        ],
+        "r": [
+          56.5,
+          62
+        ],
+        "tur": "asansor",
+        "id": "ASANSOR"
+      },
+      {
+        "ad": "Fuaye (HZ-82)",
+        "a": [
+          27,
+          52
+        ],
+        "r": [
+          52.6,
+          72
+        ],
+        "tur": "fuaye",
+        "id": "FUAYE"
+      }
+    ],
+    "koridor": {
+      "a": [
+        -79,
+        73
+      ],
+      "r": [
+        47.3,
+        52.6
+      ]
+    },
+    "camCephe": [
+      {
+        "a": [
+          -22,
+          -3.5
+        ],
+        "r": 52.6
+      },
+      {
+        "a": [
+          3.5,
+          27
+        ],
+        "r": 52.6
+      }
+    ]
+  }
+}
