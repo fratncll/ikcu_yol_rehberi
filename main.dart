@@ -1,6 +1,7 @@
 // İKÇÜ Yol Rehberi — Görme engelli öğrenciler için NFC etiketli fakülte içi navigasyon
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -204,7 +205,15 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() => dinliyor = false);
     if (metin.trim().isEmpty) {
-      await _soyle('Sizi duyamadım. Konuşmak için ekranın ortasına dokunun.', titresim: 'uyari');
+      final h = ses.sonHata;
+      final neden = h.contains('permission')
+          ? ' Mikrofon izni kapalı görünüyor, telefon ayarlarından izin verin.'
+          : (h.contains('network') || h.contains('server'))
+              ? ' Ses tanıma için internet bağlantısı gerekiyor.'
+              : h.contains('busy')
+                  ? ' Ses tanıma meşgul, birkaç saniye sonra tekrar deneyin.'
+                  : ' Telefonu ağzınıza biraz daha yaklaştırıp tekrar deneyin.';
+      await _soyle('Sizi duyamadım.$neden', titresim: 'uyari');
       return;
     }
     await _isle(motor!.komut(metin));
@@ -309,6 +318,16 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
                   await _soyle('Telefonun NFC okuyucusu açık. Telefonun arka yüzünü etikete yaklaştırın.');
                 }
               }),
+            ),
+          ),
+          Semantics(
+            label: 'Kat planı',
+            button: true,
+            excludeSemantics: true,
+            child: IconButton(
+              iconSize: 28,
+              icon: Icon(Icons.map_outlined, color: r.vurgu),
+              onPressed: _planAc,
             ),
           ),
           Semantics(
@@ -631,6 +650,16 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
     );
   }
 
+  void _planAc() {
+    final m = motor;
+    if (m == null) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PlanSayfasi(motor: m, r: r, etiketOkut: (id) => _etiketGeldi('ID:$id')),
+    )).then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
   // Ayarlar ve donanımsız deneme (öğretmen / geliştirici için)
   void _testPaneli() {
     final m = motor;
@@ -648,6 +677,19 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(16),
             children: [
               Text('Ayarlar', style: TextStyle(color: r.vurgu, fontSize: 20, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 8),
+              TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Komutu yazarak dene (ör. hz 72, evet, çevrem)',
+                  border: OutlineInputBorder(),
+                ),
+                textInputAction: TextInputAction.send,
+                onSubmitted: (t) {
+                  if (t.trim().isEmpty) return;
+                  Navigator.pop(ctx);
+                  _isle(m.komut(t));
+                },
+              ),
               const SizedBox(height: 8),
               Text('Konuşma hızı', style: TextStyle(color: r.yazi, fontSize: 16)),
               Slider(
@@ -760,4 +802,257 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
     _hazirZaman?.cancel();
     super.dispose();
   }
+}
+
+
+// ===================== KAT PLANI =====================
+/// Zemin kat planı: kemer şeklindeki bina, odalar, NFC etiketli noktalar, rota ve kullanıcının yeri.
+/// Yakınlaştırmak için iki parmakla açın. Etiketli noktaya dokunmak = o etiketi okutmak (deneme için).
+class PlanSayfasi extends StatefulWidget {
+  final NavMotoru motor;
+  final Renkler r;
+  final Future<void> Function(String id) etiketOkut;
+  const PlanSayfasi({super.key, required this.motor, required this.r, required this.etiketOkut});
+  @override
+  State<PlanSayfasi> createState() => _PlanSayfasiState();
+}
+
+class _PlanSayfasiState extends State<PlanSayfasi> {
+  // Çizim alanı (metre): bina merkezi = iç avlunun ortası
+  static const double vx = -66, vy = -71, vw = 140, vh = 70;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = widget.r, m = widget.motor;
+    final konum = m.konum != null ? m.noktalar[m.konum]!.ad : 'Bilinmiyor';
+    final hedefId = m.hedef ?? m.bekleyenHedef;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: r.panel2,
+        title: Text('Zemin kat planı', style: TextStyle(color: r.yazi, fontWeight: FontWeight.w700)),
+        iconTheme: IconThemeData(color: r.vurgu),
+      ),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Text('Konum: $konum\nHedef: ${hedefId != null ? m.noktalar[hedefId]!.ad : '—'}',
+                  style: TextStyle(color: r.yazi, fontSize: 16, height: 1.4)),
+            ),
+            Expanded(
+              child: LayoutBuilder(builder: (ctx, c) {
+                final olcek = math.min(c.maxWidth / vw, c.maxHeight / vh);
+                final w = vw * olcek, h = vh * olcek;
+                return InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 6,
+                  child: Center(
+                    child: GestureDetector(
+                      onTapUp: (d) => _dokun(d.localPosition, olcek),
+                      child: CustomPaint(
+                        size: Size(w, h),
+                        painter: _PlanCizici(m, r, olcek),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Wrap(spacing: 14, runSpacing: 6, children: [
+                _lejant(r.vurgu, 'Siz'),
+                _lejant(r.hedef, 'Hedef'),
+                _lejant(const Color(0xFF60A5FA), 'NFC etiketi (dokun = okut)'),
+                _lejant(r.soluk, 'Etiketsiz ara nokta'),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _lejant(Color c, String t) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 12, height: 12, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+        const SizedBox(width: 6),
+        Text(t, style: TextStyle(color: widget.r.soluk, fontSize: 13)),
+      ]);
+
+  Future<void> _dokun(Offset p, double olcek) async {
+    final m = widget.motor;
+    String? enYakin;
+    double enD = double.infinity;
+    for (final n in m.sirali) {
+      if (!m.etiketli(n.id)) continue;
+      final q = Offset((n.x - vx) * olcek, (-n.y - vy) * olcek);
+      final d = (q - p).distance;
+      if (d < enD) {
+        enD = d;
+        enYakin = n.id;
+      }
+    }
+    if (enYakin != null && enD < 28) {
+      await widget.etiketOkut(enYakin);
+      if (mounted) setState(() {});
+    }
+  }
+}
+
+class _PlanCizici extends CustomPainter {
+  final NavMotoru m;
+  final Renkler r;
+  final double s; // metre -> piksel
+  _PlanCizici(this.m, this.r, this.s);
+
+  static const double vx = _PlanSayfasiState.vx, vy = _PlanSayfasiState.vy;
+
+  Offset _p(double x, double yYukari) => Offset((x - vx) * s, (-yYukari - vy) * s);
+  Offset _kutup(double aci, double rr) {
+    final t = aci * math.pi / 180;
+    return _p(rr * math.sin(t), rr * math.cos(t));
+  }
+
+  /// Halka dilimi: açılar kuzeyden saat yönünde (derece), yarıçaplar metre
+  Path _dilim(double a1, double a2, double r1, double r2) {
+    final merkez = _p(0, 0);
+    double k(double a) => (a - 90) * math.pi / 180; // kuzey=0 -> tuvalde x ekseninden açı
+    final p = Path()..moveTo(_kutup(a1, r2).dx, _kutup(a1, r2).dy);
+    p.arcTo(Rect.fromCircle(center: merkez, radius: r2 * s), k(a1), k(a2) - k(a1), false);
+    p.lineTo(_kutup(a2, r1).dx, _kutup(a2, r1).dy);
+    p.arcTo(Rect.fromCircle(center: merkez, radius: r1 * s), k(a2), k(a1) - k(a2), false);
+    p.close();
+    return p;
+  }
+
+  void _yazi(Canvas c, String t, Offset o, double boy, Color renk, {double aci = 0, bool kalin = false}) {
+    final tp = TextPainter(
+      text: TextSpan(text: t, style: TextStyle(color: renk, fontSize: boy, fontWeight: kalin ? FontWeight.w700 : FontWeight.w500)),
+      textDirection: TextDirection.ltr,
+      textAlign: TextAlign.center,
+    )..layout();
+    c.save();
+    c.translate(o.dx, o.dy);
+    c.rotate(aci * math.pi / 180);
+    tp.paint(c, Offset(-tp.width / 2, -tp.height / 2));
+    c.restore();
+  }
+
+  @override
+  void paint(Canvas c, Size size) {
+    final ciz = (m.harita['cizim'] ?? {}) as Map;
+    final hedef = m.hedef ?? m.bekleyenHedef;
+    final dolgu = Paint()..style = PaintingStyle.fill;
+    final cizgi = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+
+    // İç avlu
+    c.drawPath(_dilim(-84, 82, 16, 37), dolgu..color = r.panel);
+    _yazi(c, 'İÇ AVLU', _p(0, 18), 3.0 * s, r.soluk);
+
+    // Koridor
+    final kor = ciz['koridor'] as Map?;
+    if (kor != null) {
+      final a = (kor['a'] as List).cast<num>(), rr = (kor['r'] as List).cast<num>();
+      c.drawPath(_dilim(a[0].toDouble(), a[1].toDouble(), rr[0].toDouble(), rr[1].toDouble()),
+          dolgu..color = r.vurgu.withOpacity(.16));
+    }
+
+    // Odalar
+    for (final o in (ciz['odalar'] as List? ?? [])) {
+      final a = (o['a'] as List).cast<num>(), rr = (o['r'] as List).cast<num>();
+      final a1 = a[0].toDouble(), a2 = a[1].toDouble(), r1 = rr[0].toDouble(), r2 = rr[1].toDouble();
+      final hd = o['id'] != null && o['id'] == hedef;
+      final tur = o['tur'];
+      final renk = hd
+          ? r.hedef.withOpacity(.30)
+          : (tur == 'merdiven' || tur == 'asansor')
+              ? const Color(0xFFA78BFA).withOpacity(.22)
+              : tur == 'wc'
+                  ? const Color(0xFF60A5FA).withOpacity(.18)
+                  : tur == 'fuaye'
+                      ? r.vurgu.withOpacity(.10)
+                      : r.panel;
+      final yol = _dilim(a1, a2, r1, r2);
+      c.drawPath(yol, dolgu..color = renk);
+      c.drawPath(
+          yol,
+          cizgi
+            ..color = hd ? r.hedef : r.cizgi
+            ..strokeWidth = hd ? 2.0 : 1.0);
+      final am = (a1 + a2) / 2, rm = (r1 + r2) / 2;
+      _yazi(c, o['ad'] as String, _kutup(am, rm), ((a2 - a1) < 9 ? 1.7 : 2.4) * s, hd ? r.hedef : r.yazi,
+          aci: am, kalin: hd);
+    }
+
+    // Rota
+    if (m.rota.length > 1) {
+      final p = Path();
+      for (var i = 0; i < m.rota.length; i++) {
+        final n = m.noktalar[m.rota[i]]!;
+        final q = _p(n.x, n.y);
+        if (i == 0) {
+          p.moveTo(q.dx, q.dy);
+        } else {
+          p.lineTo(q.dx, q.dy);
+        }
+      }
+      c.drawPath(
+          p,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.1 * s
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round
+            ..color = r.vurgu);
+    }
+
+    // Noktalar
+    for (final n in m.sirali) {
+      final q = _p(n.x, n.y);
+      final etiketli = m.etiketli(n.id);
+      final renk = n.id == m.konum
+          ? r.vurgu
+          : n.id == hedef
+              ? r.hedef
+              : etiketli
+                  ? const Color(0xFF60A5FA)
+                  : r.soluk;
+      if (etiketli) {
+        c.drawCircle(q, 2.6 * s, cizgi..color = renk..strokeWidth = .5 * s);
+        c.drawCircle(q, 1.6 * s, dolgu..color = renk);
+        _yazi(c, 'N', q, 1.5 * s, r.bg, kalin: true);
+      } else {
+        c.drawCircle(q, (n.id == m.konum ? 1.6 : .8) * s, dolgu..color = renk);
+      }
+    }
+
+    // Kullanıcının baktığı yön
+    if (m.konum != null && m.yon != null) {
+      final n = m.noktalar[m.konum]!;
+      final q = _p(n.x, n.y);
+      c.save();
+      c.translate(q.dx, q.dy);
+      c.rotate(m.yon! * math.pi / 180);
+      final ok = Path()
+        ..moveTo(0, -5.2 * s)
+        ..lineTo(1.8 * s, -2.4 * s)
+        ..lineTo(-1.8 * s, -2.4 * s)
+        ..close();
+      c.drawPath(ok, dolgu..color = r.vurgu);
+      c.restore();
+    }
+
+    // Girişler
+    final gi = m.noktalar['GIRIS'];
+    if (gi != null) _yazi(c, '◀ ANA GİRİŞ', _p(gi.x + 9, gi.y), 2.4 * s, r.acil, kalin: true);
+    final ag = m.noktalar['AVLU_GIRIS'];
+    if (ag != null) _yazi(c, '▲ AVLU GİRİŞİ', _p(ag.x, ag.y - 4), 2.2 * s, r.acil, kalin: true);
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlanCizici o) => true;
 }

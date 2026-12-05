@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:vibration/vibration.dart';
@@ -14,7 +15,11 @@ class SesServisi {
   bool konusuyor = false;
   String _yerel = 'tr_TR';
   double konusmaHizi = 0.5;
+
+  // O anki dinleme oturumu
   Completer<String>? _bekleyen;
+  String _sonKelimeler = '';
+  String sonHata = '';
 
   void _bitir(String metin) {
     final b = _bekleyen;
@@ -29,24 +34,27 @@ class SesServisi {
     await _tts.awaitSpeakCompletion(true);
 
     sttHazir = await _stt.initialize(
-      onError: (_) {
+      onError: (SpeechRecognitionError e) {
+        sonHata = e.errorMsg;
         dinliyor = false;
-        _bitir('');
+        // "error_no_match" gibi hatalarda o ana kadar duyulanı kullan
+        _bitir(_sonKelimeler);
       },
-      onStatus: (s) {
-        if (s == 'done' || s == 'notListening') {
+      onStatus: (String s) {
+        // ÖNEMLİ: 'notListening' konuşma bitince gelir ama son metin ondan SONRA gelir.
+        // Bu yüzden yalnızca 'done' durumunda, biraz bekleyip o ana kadar duyulanla bitiriyoruz.
+        if (s == 'done') {
           dinliyor = false;
-          // Son sonuç genelde 'done'dan hemen önce gelir; gelmediyse boş dön
           final c = _bekleyen;
-          Future.delayed(const Duration(milliseconds: 400), () {
-            if (c != null && identical(c, _bekleyen) && !c.isCompleted) c.complete('');
+          Future.delayed(const Duration(milliseconds: 1500), () {
+            if (c != null && identical(c, _bekleyen) && !c.isCompleted) c.complete(_sonKelimeler);
           });
         }
       },
     );
     if (sttHazir) {
       final yereller = await _stt.locales();
-      final tr = yereller.where((l) => l.localeId.toLowerCase().startsWith('tr'));
+      final tr = yereller.where((l) => l.localeId.toLowerCase().replaceAll('-', '_').startsWith('tr'));
       if (tr.isNotEmpty) _yerel = tr.first.localeId;
     }
   }
@@ -76,24 +84,28 @@ class SesServisi {
   Future<String> dinle() async {
     if (!sttHazir) return '';
     await _tts.stop();
+    // TTS hoparlörü bırakmadan mikrofon açılırsa ilk kelimeler kaçabiliyor
+    await Future.delayed(const Duration(milliseconds: 250));
     final tamam = Completer<String>();
     _bekleyen = tamam;
+    _sonKelimeler = '';
+    sonHata = '';
     dinliyor = true;
     await _stt.listen(
       localeId: _yerel,
-      listenFor: const Duration(seconds: 10),
+      listenFor: const Duration(seconds: 12),
       pauseFor: const Duration(seconds: 3),
       listenOptions: SpeechListenOptions(
-        partialResults: false,
+        partialResults: true, // ara sonuçları da sakla; son sonuç gelmezse onları kullan
         cancelOnError: true,
-        listenMode: ListenMode.confirmation,
+        listenMode: ListenMode.dictation,
       ),
       onResult: (SpeechRecognitionResult r) {
-        if (r.finalResult && !tamam.isCompleted) tamam.complete(r.recognizedWords);
+        if (r.recognizedWords.isNotEmpty) _sonKelimeler = r.recognizedWords;
+        if (r.finalResult) _bitir(r.recognizedWords.isNotEmpty ? r.recognizedWords : _sonKelimeler);
       },
     );
-    // Sonuç gelmezse zaman aşımı
-    final sonuc = await tamam.future.timeout(const Duration(seconds: 13), onTimeout: () => '');
+    final sonuc = await tamam.future.timeout(const Duration(seconds: 16), onTimeout: () => _sonKelimeler);
     dinliyor = false;
     return sonuc;
   }

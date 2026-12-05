@@ -197,15 +197,18 @@
     },
     {
       "id": "HZ76",
-      "ad": "HZ-76 Odası",
-      "konumMetni": "HZ-76 odasının önündesiniz.",
+      "ad": "HZ-76",
+      "konumMetni": "HZ-76'ya ulaştınız. Şu an HZ-76'nın kapısındasınız.",
       "tip": "hedef",
       "kat": 0,
       "x": 10.4,
       "y": 48.91,
       "aci": 12,
-      "etiket": "",
-      "anahtar": [],
+      "etiket": "53:CB:EB:57:96:00:01",
+      "anahtar": [
+        "oda 76"
+      ],
+      "nfc": true,
       "numaralar": [
         "76"
       ],
