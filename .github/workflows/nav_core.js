@@ -80,6 +80,14 @@
     get en() { return this.dil === 'en'; }
     L(tr, en) { return this.en ? en : tr; }
     ad(id) { const n = this.noktalar[id]; return (this.en && n.ad_en) || n.ad; }
+    // Cümle içinde doğal İngilizce: "the west stairs", "classroom HZ-72", "the foyer (HZ-82)"
+    adC(id) {
+      if (!this.en) return this.ad(id);
+      const a = this.ad(id);
+      if (/^(Room|Classroom) /.test(a)) return a.charAt(0).toLowerCase() + a.slice(1);
+      if (/^HZ-/.test(a)) return a;
+      return 'the ' + a.split(' ').map(w => /\d|^[A-Z]{2,}|^\(/.test(w) ? w : w.toLowerCase()).join(' ');
+    }
     kisaAd(id) { return this.ad(id).replace(/ \(.*\)$/, ''); }
     notu(n) { return (this.en ? n.not_en : n.not) || ''; }
     konumCumlesi(id) { const n = this.noktalar[id]; return (this.en ? n.konumMetni_en : n.konumMetni) || this.L('Konumunuz: ', 'You are at: ') + this.ad(id) + '.'; }
@@ -236,16 +244,16 @@
       const hedefN = this.noktalar[this.rota[j]], hAd = this.ad(hedefN.id);
       let s = parcalar.join(' ');
       if (this.etiketli(hedefN.id)) {
-        if (hedefN.id === this.hedef) s += this.L(' ' + hAd + ' kapısındaki etiketi okutun.', ' Scan the tag at the door of ' + hAd + '.');
-        else s += this.L(' Ardından ' + hAd + ' etiketini okutun.', ' Then scan the tag at ' + hAd + '.');
+        if (hedefN.id === this.hedef) s += this.L(' ' + hAd + ' kapısındaki etiketi okutun.', ' Scan the tag at the door of ' + this.adC(hedefN.id) + '.');
+        else s += this.L(' Ardından ' + hAd + ' etiketini okutun.', ' Then scan the tag at ' + this.adC(hedefN.id) + '.');
       } else {
-        s += this.L(' Böylece ' + hAd + ' önüne ulaşacaksınız.', ' You will then be in front of ' + hAd + '.');
+        s += this.L(' Böylece ' + hAd + ' önüne ulaşacaksınız.', ' You will then reach ' + this.adC(hedefN.id) + '.');
         s += this.kapiCumlesi(hedefN, yon);
         const nt = this.notu(hedefN); if (nt) s += ' ' + nt;
       }
       if (uyarilar.length) s += this.L(' Dikkat: ', ' Caution: ') + uyarilar.join(' ');
       const kalanEt = this.rota.slice(1).filter(id => this.etiketli(id)).length;
-      if (kalanEt > 1) s += this.L(' Hedefe kadar ' + kalanEt + ' etiket var.', ' There are ' + kalanEt + ' tags until your destination.');
+      if (kalanEt > 1) s += this.L(' Hedefe kadar ' + kalanEt + ' etiket var.', ' ' + kalanEt + ' tags left on this route.');
       return { metin: s, titresim: ilkTit || 'kisa' };
     }
 
@@ -256,7 +264,7 @@
       const hn = this.noktalar[hedefId], ad = this.ad(hedefId);
       if (!this.konum) { this.bekleyenHedef = hedefId; return this._sonuc(this.L('Hedef kaydedildi: ' + ad + '. Bulunduğunuz yerdeki etiketi okutun.', 'Destination saved: ' + ad + '. Scan the tag where you are.'), 'kisa'); }
       this.hedef = hedefId;
-      if (this.konum === hedefId) { this.hedef = null; this.acilMod = false; return this._sonuc(this.L('Zaten ' + ad + ' noktasındasınız.', 'You are already at ' + ad + '.'), 'varis'); }
+      if (this.konum === hedefId) { this.hedef = null; this.acilMod = false; return this._sonuc(this.L('Zaten ' + ad + ' noktasındasınız.', 'You are already at ' + this.adC(hedefId) + '.'), 'varis'); }
       this.rota = this.dijkstra(this.konum, hedefId);
       if (!this.rota.length) { this.hedef = null; return this._sonuc(this.L('Bu hedefe rota bulunamadı.', 'No route was found to this destination.'), 'uyari'); }
       const m = Math.round(this.rotaUzunlugu(this.rota) / 5) * 5 || 5;
@@ -351,7 +359,7 @@
       this.bekleyenOnay = null;
       if (c === this.konum) {
         const nt = this.notu(this.noktalar[c]);
-        return this._sonuc(((acil ? this.L('Acil durum. ', 'Emergency. ') : '') + this.L('Bulunduğunuz yer bir çıkış: ', 'You are at an exit: ') + this.ad(c) + '. ' + nt).trim(), 'uyari');
+        return this._sonuc(((acil ? this.L('Acil durum. ', 'Emergency. ') : '') + this.L('Bulunduğunuz yer bir çıkış: ', 'You are at an exit, ') + this.ad(c) + '. ' + nt).trim(), 'uyari');
       }
       this.acilMod = true;
       const r = this._rotaBaslat(c, acil ? this.L('Acil çıkış rotası. En yakın çıkış: ', 'Emergency exit route. Nearest exit: ') : this.L('En yakın çıkış: ', 'Nearest exit: '));
@@ -364,7 +372,7 @@
       const parca = [this.konumCumlesi(this.konum)];
       if (n.kapiYonu != null && this.yon != null) {
         const taraf = this.tarafSozu(this.donus(this.yon, n.kapiYonu));
-        parca.push(this.en ? 'The door of ' + this.kisaAd(n.id) + ' is ' + taraf + '.' : this.kisaAd(n.id) + ' kapısı ' + taraf + '.');
+        parca.push(this.en ? 'The door of ' + this.adC(n.id).replace(/ \(.*\)$/, '') + ' is ' + taraf + '.' : this.kisaAd(n.id) + ' kapısı ' + taraf + '.');
       }
       const yakin = this.komsu[this.konum].map(k => {
         const ad = this.ad(k.to), adim = Math.max(1, Math.round(k.d / 0.7));

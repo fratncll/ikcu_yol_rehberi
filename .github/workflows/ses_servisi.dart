@@ -16,6 +16,8 @@ class SesServisi {
   String _yerel = 'tr_TR';
   String dil = 'tr';
   List<String> _yereller = [];
+  /// İngilizce ses verisi telefonda yoksa true (kullanıcıya indirmesi söylenir)
+  bool dilSesiYok = false;
   double konusmaHizi = 0.5;
 
   // O anki dinleme oturumu
@@ -30,7 +32,13 @@ class SesServisi {
 
   Future<void> baslat({String dil = 'tr'}) async {
     this.dil = dil;
-    await _tts.setLanguage(dil == 'en' ? 'en-US' : 'tr-TR');
+    // Samsung/Xiaomi gibi motorlar dili değiştirse de Türkçe sesle okuyabiliyor:
+    // varsa Google'ın metin okuma motorunu kullan.
+    try {
+      final motorlar = (await _tts.getEngines as List?)?.map((e) => e.toString()).toList() ?? [];
+      if (motorlar.contains('com.google.android.tts')) await _tts.setEngine('com.google.android.tts');
+    } catch (_) {}
+    await _sesiAyarla();
     await _tts.setSpeechRate(konusmaHizi);
     await _tts.setPitch(1.0);
     await _tts.setVolume(1.0);
@@ -78,9 +86,55 @@ class SesServisi {
   Future<void> dilAyarla(String yeni) async {
     dil = yeni;
     await _tts.stop();
-    await _tts.setLanguage(yeni == 'en' ? 'en-US' : 'tr-TR');
+    await _sesiAyarla();
     await _tts.setSpeechRate(konusmaHizi);
     _yerelSec();
+  }
+
+  /// Sesli okuma dilini VE sesini seç. Yalnızca dili değiştirmek yetmiyor: telefon Türkçe sesle
+  /// İngilizce okuyup "Türk aksanı" çıkarıyor. Bu yüzden o dilin kendi sesini açıkça seçiyoruz.
+  Future<void> _sesiAyarla() async {
+    final hedefDil = dil == 'en' ? 'en-US' : 'tr-TR';
+    dilSesiYok = false;
+    try {
+      final var_ = await _tts.isLanguageAvailable(hedefDil);
+      if (var_ == false) dilSesiYok = true;
+    } catch (_) {}
+    await _tts.setLanguage(hedefDil);
+    try {
+      final sesler = (await _tts.getVoices as List?) ?? [];
+      String norm(dynamic x) => x.toString().toLowerCase().replaceAll('_', '-');
+      final adaylar = sesler.whereType<Map>().where((v) {
+        final loc = norm(v['locale']);
+        return dil == 'en' ? (loc == 'en-us' || loc == 'en-gb') : loc.startsWith('tr');
+      }).toList();
+      int puan(Map v) {
+        final ad = norm(v['name']);
+        final loc = norm(v['locale']);
+        var p = 0;
+        if (dil == 'en' && loc == 'en-us') p += 10; // Amerikan İngilizcesi öncelikli
+        if (ad.contains('local')) p += 5; // internetsiz de çalışsın
+        if (ad.contains('network')) p += 2;
+        if (norm(v['quality']).contains('high') || norm(v['quality']).contains('very')) p += 3;
+        return p;
+      }
+      adaylar.sort((a, b) => puan(b).compareTo(puan(a)));
+      if (adaylar.isNotEmpty) {
+        final v = adaylar.first;
+        await _tts.setVoice({'name': v['name'].toString(), 'locale': v['locale'].toString()});
+      } else if (dil == 'en') {
+        dilSesiYok = true;
+      }
+    } catch (_) {}
+  }
+
+  /// Okunuş düzeltmeleri: İngilizce ses "HZ-72"yi "hertz seventy-two" diye okumasın.
+  String okunus(String metin) {
+    var t = metin.replaceAllMapped(RegExp(r'\bHZ-?(\d+)'), (m) => 'H Z ${m.group(1)}');
+    if (dil == 'en') {
+      t = t.replaceAll('WC', 'W C').replaceAll('Izmir Katip Celebi', 'Izmir Katip Chelebi');
+    }
+    return t;
   }
 
   Future<void> hiziAyarla(double h) async {
@@ -93,7 +147,7 @@ class SesServisi {
     await _tts.stop();
     konusuyor = true;
     try {
-      await _tts.speak(metin);
+      await _tts.speak(okunus(metin));
     } finally {
       konusuyor = false;
     }

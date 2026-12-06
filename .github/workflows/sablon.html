@@ -332,13 +332,32 @@ function durumGuncelle() {
 // ---------- Ses ----------
 const KIM_EN = { 'Uygulama': 'App', 'Kullanıcı': 'User', 'Etiket': 'Tag', 'Sistem': 'System', 'Telefon NFC': 'Phone NFC', 'Etiket (bağlantı)': 'Tag (link)' };
 function kayit(kim, metin) { if (dil === 'en' && KIM_EN[kim]) kim = KIM_EN[kim]; const d = document.createElement('div'); d.innerHTML = `<b>${kim}:</b> ${esc(metin)}`; $('kayit').prepend(d); }
-const dilSesi = () => speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(dil === 'en' ? 'en' : 'tr'));
+// Dilin KENDİ sesini seç (yoksa tarayıcı Türkçe sesle İngilizce okuyup aksan çıkarıyor).
+// Öncelik: en-US > en-GB; doğal/yüksek kaliteli sesler (Google, Natural, Neural, Samantha...).
+function dilSesi() {
+  const sesler = ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(v => v.lang);
+  const norm = l => l.toLowerCase().replace('_', '-');
+  const aday = sesler.filter(v => dil === 'en' ? /^en-(us|gb)/.test(norm(v.lang)) : norm(v.lang).startsWith('tr'));
+  const puan = v => (norm(v.lang) === 'en-us' ? 10 : 0) + (/natural|neural|online|google|samantha|aria|jenny|guy|zira|daniel|serena|ava|allison/i.test(v.name) ? 5 : 0) + (v.localService ? 1 : 0);
+  return aday.sort((a, b) => puan(b) - puan(a))[0] || null;
+}
+// Okunuş düzeltmeleri: İngilizce ses "HZ-72"yi "hertz seventy-two" diye okumasın
+function okunus(m) {
+  let t = String(m).replace(/\bHZ-?(\d+)/g, 'H Z $1');
+  if (dil === 'en') t = t.replace(/\bWC\b/g, 'W C').replace(/Izmir Katip Celebi/g, 'Izmir Katip Chelebi');
+  return t;
+}
+let seslerHazir = false;
+if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', () => { seslerHazir = true; }); }
 function konus(metin) {
   return new Promise(res => {
     if (!sesAcik || !('speechSynthesis' in window)) return res();
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(metin);
-    u.lang = L('tr-TR', 'en-US'); u.rate = 1.0; const v = dilSesi(); if (v) u.voice = v;
+    const u = new SpeechSynthesisUtterance(okunus(metin));
+    const v = dilSesi();
+    u.lang = v ? v.lang : L('tr-TR', 'en-US');
+    if (v) { try { u.voice = v; } catch (e) {} }
+    u.rate = dil === 'en' ? 0.95 : 1.0;
     u.onend = u.onerror = () => res();
     speechSynthesis.speak(u);
     setTimeout(res, 30000);
@@ -630,7 +649,6 @@ $('temaBtn').onclick = () => {
   ciz();
 };
 try { if (localStorage.getItem('ikcu-tema') === 'acik') $('temaBtn').click(); } catch (e) {}
-if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 nfcGoster();
 $('dilBtn').onclick = () => dilDegistir(dil === 'en' ? 'tr' : 'en');
 $('mesaj').textContent = matchMedia('(max-width: 900px)').matches

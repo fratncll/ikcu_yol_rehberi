@@ -176,7 +176,12 @@ class _AnaEkranState extends State<AnaEkran> with WidgetsBindingObserver {
     try {
       (await SharedPreferences.getInstance()).setString('dil', yeni);
     } catch (_) {}
-    await _soyle(L('Dil Türkçe olarak ayarlandı.', 'Language set to English.'));
+    if (ses.dilSesiYok && yeni == 'en') {
+      await _soyle('Language set to English. Your phone has no English voice installed, so the accent may sound wrong. '
+          'Open phone Settings, Text-to-speech, Google, and download the English United States voice.');
+    } else {
+      await _soyle(L('Dil Türkçe olarak ayarlandı.', 'Language set to English.'));
+    }
   }
 
   /// Android: uygulama kapalıyken etiket okutulursa sistem uygulamayı açar ve etiketi buraya iletir.

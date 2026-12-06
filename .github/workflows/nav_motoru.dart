@@ -183,6 +183,15 @@ class NavMotoru {
   bool get en => dil == 'en';
   String L(String tr, String enMetin) => en ? enMetin : tr;
   String ad(String id) => en ? noktalar[id]!.adEn : noktalar[id]!.ad;
+  /// Cümle içinde doğal İngilizce: "the west stairs", "classroom HZ-72", "the foyer (HZ-82)"
+  String adC(String id) {
+    if (!en) return ad(id);
+    final a = ad(id);
+    if (RegExp(r'^(Room|Classroom) ').hasMatch(a)) return a[0].toLowerCase() + a.substring(1);
+    if (a.startsWith('HZ-')) return a;
+    return 'the ${a.split(' ').map((w) => RegExp(r'\d|^[A-Z]{2,}|^\(').hasMatch(w) ? w : w.toLowerCase()).join(' ')}';
+  }
+
   String kisaAd(String id) => ad(id).replaceAll(RegExp(r' \(.*\)$'), '');
   String notu(Nokta n) => en ? n.notEn : n.not;
   String konumCumlesi(String id) => en ? noktalar[id]!.konumMetniEn : noktalar[id]!.konumMetni;
@@ -420,17 +429,17 @@ class NavMotoru {
     var s = parcalar.join(' ');
     if (etiketli(hedefN.id)) {
       s += hedefN.id == hedef
-          ? L(' $hAd kapısındaki etiketi okutun.', ' Scan the tag at the door of $hAd.')
-          : L(' Ardından $hAd etiketini okutun.', ' Then scan the tag at $hAd.');
+          ? L(' $hAd kapısındaki etiketi okutun.', ' Scan the tag at the door of ${adC(hedefN.id)}.')
+          : L(' Ardından $hAd etiketini okutun.', ' Then scan the tag at ${adC(hedefN.id)}.');
     } else {
-      s += L(' Böylece $hAd önüne ulaşacaksınız.', ' You will then be in front of $hAd.');
+      s += L(' Böylece $hAd önüne ulaşacaksınız.', ' You will then reach ${adC(hedefN.id)}.');
       s += _kapiCumlesi(hedefN, y);
       final nt = notu(hedefN);
       if (nt.isNotEmpty) s += ' $nt';
     }
     if (uyarilar.isNotEmpty) s += '${L(' Dikkat: ', ' Caution: ')}${uyarilar.join(' ')}';
     final kalanEt = rota.skip(1).where(etiketli).length;
-    if (kalanEt > 1) s += L(' Hedefe kadar $kalanEt etiket var.', ' There are $kalanEt tags until your destination.');
+    if (kalanEt > 1) s += L(' Hedefe kadar $kalanEt etiket var.', ' $kalanEt tags left on this route.');
     return Sonuc(s, titresim: ilkTit ?? 'kisa');
   }
 
@@ -452,7 +461,7 @@ class NavMotoru {
     if (konum == hedefId) {
       hedef = null;
       acilMod = false;
-      return _sonuc(L('Zaten $hAd noktasındasınız.', 'You are already at $hAd.'), titresim: 'varis');
+      return _sonuc(L('Zaten $hAd noktasındasınız.', 'You are already at ${adC(hedefId)}.'), titresim: 'varis');
     }
     rota = dijkstra(konum!, hedefId);
     if (rota.isEmpty) {
@@ -585,7 +594,7 @@ class NavMotoru {
     if (c == konum) {
       final nt = notu(noktalar[c]!);
       return _sonuc(
-          '${acil ? L('Acil durum. ', 'Emergency. ') : ''}${L('Bulunduğunuz yer bir çıkış: ', 'You are at an exit: ')}${ad(c)}. $nt'.trim(),
+          '${acil ? L('Acil durum. ', 'Emergency. ') : ''}${L('Bulunduğunuz yer bir çıkış: ', 'You are at an exit, ')}${ad(c)}. $nt'.trim(),
           titresim: 'uyari');
     }
     acilMod = true;
@@ -606,7 +615,7 @@ class NavMotoru {
     final parca = <String>[konumCumlesi(konum!)];
     if (n.kapiYonu != null && yon != null) {
       final taraf = tarafSozu(donus(yon!, n.kapiYonu!));
-      parca.add(en ? 'The door of ${kisaAd(n.id)} is $taraf.' : '${kisaAd(n.id)} kapısı $taraf.');
+      parca.add(en ? 'The door of ${adC(n.id).replaceAll(RegExp(r' \(.*\)$'), '')} is $taraf.' : '${kisaAd(n.id)} kapısı $taraf.');
     }
     final yakin = komsu[konum]!.map((k) {
       final a = ad(k.to);
