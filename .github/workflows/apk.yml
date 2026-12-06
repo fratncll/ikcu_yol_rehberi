@@ -10,14 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # her dosyanın ne zaman yüklendiğini bilmek için tüm geçmiş
 
       - name: Dosyaları Flutter klasör yapısına yerleştir
         run: |
           set -e
           A=uygulama
           mkdir -p $A/lib $A/assets $A/android/app/src/main/res/xml $A/android/app/src/main/kotlin/tr/edu/ikcu/kcu_navigasyon
-          # Dosyalar klasörlü ya da klasörsüz yüklenmiş olabilir: nerede olursa bul
-          bul() { find . -name "$1" -not -path './.git/*' -not -path "./$A/*" | head -1; }
+          # Dosyalar farklı klasörlere yüklenmiş olabilir. Aynı adlı birden fazla dosya varsa
+          # EN SON YÜKLENENİ (son commit tarihi en yeni olanı) kullan.
+          bul() {
+            find . -name "$1" -not -path './.git/*' -not -path "./$A/*" | while read -r f; do
+              echo "$(git log -1 --format=%ct -- "$f" 2>/dev/null || echo 0) $f"
+            done | sort -rn | head -1 | cut -d' ' -f2-
+          }
           for f in main.dart nav_motoru.dart nfc_servisi.dart ses_servisi.dart; do
             K=$(bul $f); [ -n "$K" ] || { echo "::error::$f bulunamadı"; exit 1; }
             cp "$K" $A/lib/
@@ -27,7 +34,9 @@ jobs:
           cp "$(bul AndroidManifest.xml)" $A/android/app/src/main/AndroidManifest.xml
           cp "$(bul MainActivity.kt)" $A/android/app/src/main/kotlin/tr/edu/ikcu/kcu_navigasyon/MainActivity.kt
           cp "$(bul nfc_teknolojileri.xml)" $A/android/app/src/main/res/xml/nfc_teknolojileri.xml
-          find $A -type f | sort
+          echo "Kullanılan dosyalar:"
+          for f in main.dart nav_motoru.dart nfc_servisi.dart ses_servisi.dart pubspec.yaml harita.json AndroidManifest.xml MainActivity.kt nfc_teknolojileri.xml; do echo "  $f <- $(bul $f)"; done
+          grep -n 'android:label' $A/android/app/src/main/AndroidManifest.xml
 
       - uses: actions/setup-java@v4
         with:
@@ -111,10 +120,10 @@ jobs:
           fi
 
       - name: APK'yı hazırla
-        run: cp uygulama/build/app/outputs/flutter-apk/app-release.apk IKCU-Yol-Rehberi.apk
+        run: cp uygulama/build/app/outputs/flutter-apk/app-release.apk PATHLY.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: IKCU-Yol-Rehberi-APK
-          path: IKCU-Yol-Rehberi.apk
+          name: PATHLY-APK
+          path: PATHLY.apk
           retention-days: 30
